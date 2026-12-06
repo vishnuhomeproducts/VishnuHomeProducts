@@ -1,111 +1,96 @@
-# Complete Free-Tier Deployment & Migration Guide for Vishnu Home Products
+# Zero-Credit-Card Deployment Guide for Vishnu Home Products
 
-This guide provides step-by-step instructions to run Vishnu Home Products on **100% Free Cloud Infrastructure** that completely bypasses Vercel and Supabase limits.
-
----
-
-## Architecture Comparison Summary
-
-| Platform Option | Monthly Cost | Bandwidth Limit | Compute / CPU Limits | Database Inactivity Pause? | Best Use Case |
-| :--- | :---: | :--- | :--- | :---: | :--- |
-| **Option 1: Oracle Cloud Always Free + Coolify** | **$0.00** | **10 TB / month** | **4 ARM CPU Cores + 24 GB RAM** (Dedicated) | ❌ Never pauses | **Unbeatable free power** (Run frontend + backend + DB without any limits) |
-| **Option 2: Cloudflare Pages + Turso DB** | **$0.00** | **UNLIMITED** | **100,000 requests/day** (3M/mo) | ❌ Never pauses | **Pure Edge Serverless** with 300+ global edge nodes |
-| **Option 3: Optimized Vercel** | **$0.00** | 100 GB / month | 4h Fluid CPU / month | ⚠️ 7-day Supabase pause | Current state (now hardened with 1h CDN caching) |
+This repository is pre-configured to deploy across **100% Free Cloud Platforms that require NO credit card** (`\$0/month` forever).
 
 ---
 
-## Option 1: Deploy on Oracle Cloud "Always Free" (Recommended for Ultimate Scale)
+## What Is Already Configured in This Repository
 
-Oracle Cloud gives every account a **permanently free** Ampere A1 Compute instance:
-- **4 OCPU (Ampere ARM64 cores)**
-- **24 GB RAM**
-- **200 GB NVMe Storage**
-- **10 Terabytes outbound data transfer per month**
+| Component | Purpose | No-Card Provider | Config / File |
+| :--- | :--- | :--- | :--- |
+| **Database** | Orders, Products, Coupons, Reviews, Settings | **Turso (LibSQL AWS Mumbai)** | [src/lib/tursoDb.ts](file:///d:/VishnuHomeProducts/src/lib/tursoDb.ts) |
+| **Image CDN** | Auto-WebP compression & image hosting | **Cloudinary** | [src/lib/cloudinary.ts](file:///d:/VishnuHomeProducts/src/lib/cloudinary.ts) |
+| **Emails** | Order confirmation emails | **Resend** | [src/lib/resend.ts](file:///d:/VishnuHomeProducts/src/lib/resend.ts) |
+| **Container** | Standalone Next.js 14 production Docker build | **Render / Hugging Face / Docker** | [Dockerfile](file:///d:/VishnuHomeProducts/Dockerfile), [.dockerignore](file:///d:/VishnuHomeProducts/.dockerignore) |
+| **Render Blueprint** | 1-click free Singapore container (750 hrs/mo) | **Render.com** | [render.yaml](file:///d:/VishnuHomeProducts/render.yaml) |
+| **Netlify Config** | 1-click native Next.js deployment | **Netlify** | [netlify.toml](file:///d:/VishnuHomeProducts/netlify.toml) |
+| **Keep-Alive Ping** | Prevents free container sleep every 14 mins | **GitHub Actions** | [.github/workflows/keep-alive.yml](file:///d:/VishnuHomeProducts/.github/workflows/keep-alive.yml) |
 
-### Step 1: Create Your Oracle Cloud Always Free Account
-1. Sign up at [https://www.oracle.com/cloud/free/](https://www.oracle.com/cloud/free/).
-2. Select your home region (e.g. **India South - Hyderabad** or **India Central - Mumbai**).
+> **Important:** Oracle Cloud has been intentionally excluded because it asks for credit card verification. None of the options below ask for a credit card.
 
-### Step 2: Create the Ampere VM
-1. Go to **Compute** → **Instances** → **Create Instance**.
-2. Image: **Ubuntu 22.04 LTS (Minimal)**.
-3. Shape: Select **Ampere (ARM)** → **VM.Standard.A1.Flex**.
-4. Configure: **4 OCPU**, **24 GB Memory**.
-5. Save your SSH Key and create the instance.
+---
 
-### Step 3: Install Docker & Coolify (1-Command PaaS)
-SSH into your instance:
+## Option 1 (Easiest): Deploy on Netlify Free (No Credit Card, Zero Sleep)
+
+1. Go to [https://app.netlify.com](https://app.netlify.com) and **Sign up with GitHub** (no card required).
+2. Click **Add new site** → **Import an existing project** → **Deploy with GitHub**.
+3. Select `vishnuhomeproducts/VishnuHomeProducts`.
+4. Netlify automatically detects [netlify.toml](file:///d:/VishnuHomeProducts/netlify.toml):
+   - **Build command:** `npm run build`
+   - **Publish directory:** `.next`
+5. Under **Site configuration → Environment variables**, add:
+   - `TURSO_DATABASE_URL` = *(from your `.env.local`)*
+   - `TURSO_AUTH_TOKEN` = *(from your `.env.local`)*
+   - `NEXT_PUBLIC_SITE_URL` = `https://your-site.netlify.app`
+   - `NEXT_PUBLIC_RAZORPAY_KEY_ID` = *(your Razorpay key)*
+   - `RAZORPAY_KEY_SECRET` = *(your Razorpay secret)*
+   - `DELHIVERY_API_TOKEN` = *(your Delhivery token)*
+6. Click **Deploy site**.
+
+---
+
+## Option 2 (Dedicated Container): Deploy on Render Free (Singapore Region, No Card)
+
+Render gives **750 free container hours per month** without a credit card, and deploys directly in **Singapore** (very fast ping to Bengaluru & India).
+
+### Step 1: 1-Click Blueprint Deploy
+1. Go to [https://dashboard.render.com](https://dashboard.render.com) and **Sign up with GitHub** (no credit card required).
+2. Click **New +** → **Blueprint**.
+3. Select `vishnuhomeproducts/VishnuHomeProducts`.
+4. Render automatically reads [render.yaml](file:///d:/VishnuHomeProducts/render.yaml) (`plan: free`, `region: singapore`, `healthCheckPath: /api/store/health`).
+5. Paste your secret environment variables (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `NEXT_PUBLIC_SITE_URL`, Razorpay/Cloudinary/Delhivery keys) when prompted.
+6. Click **Apply** → Your app is live on `https://vishnu-home-products.onrender.com`!
+
+### Step 2: Keep Render Awake 24/7 (Free, Prevents 15-Minute Sleep)
+1. Go to your GitHub repo **Settings** → **Secrets and variables** → **Actions** → **Variables** tab.
+2. Click **New repository variable**:
+   - **Name:** `KEEP_ALIVE_URL`
+   - **Value:** `https://vishnu-home-products.onrender.com` *(no trailing slash)*
+3. GitHub Actions ([.github/workflows/keep-alive.yml](file:///d:/VishnuHomeProducts/.github/workflows/keep-alive.yml)) will now automatically ping `/api/store/health` every 14 minutes — keeping the server warm 24/7 for free.
+
+---
+
+## Option 3 (16 GB RAM Free Powerhouse): Hugging Face Docker Space (No Card)
+
+Hugging Face Spaces gives **2 vCPU + 16 GB RAM + 50 GB Disk** permanently free with zero credit card!
+
+1. Create a free account at [https://huggingface.co](https://huggingface.co).
+2. Click **New Space** → Name it `vishnu-home-products`.
+3. Select **Space SDK**: **Docker** → **Blank** → **Public**.
+4. In Space **Settings → Variables and secrets**, add:
+   - Variable `PORT` = `7860` *(or set `PORT=3000` with `app_port: 3000` in Space README)*
+   - Secret `TURSO_DATABASE_URL`, Secret `TURSO_AUTH_TOKEN`, Secret `RAZORPAY_KEY_SECRET`, etc.
+5. Push this repo (our [Dockerfile](file:///d:/VishnuHomeProducts/Dockerfile) works automatically!) and point `KEEP_ALIVE_URL` in GitHub Actions to your HF Space URL so it stays warm.
+
+---
+
+## Option 4: Cloudflare CDN Proxy (Unlimited Free Bandwidth, No Card)
+
+To make sure even 1,000,000+ monthly product image & page views cost **\$0 bandwidth**:
+1. Add your custom domain (e.g., `vishnuhomeproducts.in`) to **Cloudflare DNS** (Free Plan, no card).
+2. Enable the orange cloud (**Proxied**) pointing to your Render or Netlify site.
+3. Cloudflare automatically caches all static pages, `/api/products`, `/api/store/settings`, and assets at Mumbai/Bengaluru/Chennai edge servers with **unlimited free bandwidth**.
+
+> **Note on Cloudflare Pages vs Workers:** Earlier when creating a Cloudflare Worker, there were no Next.js build fields because Cloudflare separates **Workers** (small scripts) from **Pages** (Git deployments). For full Node.js Next.js APIs (Razorpay SDK + Turso + Delhivery), **Netlify** or **Render + Cloudflare Proxy** gives you full compatibility with zero hassle and zero credit card!
+
+---
+
+## Local Development & Docker Check
 ```bash
-ssh -i /path/to/key ubuntu@<YOUR_INSTANCE_IP>
-```
-Install Coolify (a free, self-hosted Vercel alternative):
-```bash
-curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash
-```
+# Development server
+npm run dev
 
-### Step 4: Deploy Vishnu Home Products
-1. Open `http://<YOUR_INSTANCE_IP>:8000` in your browser.
-2. Connect your GitHub repository: `https://github.com/vishnuhomeproducts/VishnuHomeProducts`.
-3. Coolify will automatically detect the [Dockerfile](file:///d:/VishnuHomeProducts/Dockerfile) we just created.
-4. Click **Deploy**. Your store is now live with **24 GB of RAM, 10 TB of bandwidth, and $0 monthly cost forever**.
-
----
-
-## Option 2: Deploy to Cloudflare Pages (Unlimited Bandwidth)
-
-If you prefer serverless edge hosting without managing a server:
-
-### Step 1: Connect to Cloudflare Pages
-1. Sign in to your [Cloudflare Dashboard](https://dash.cloudflare.com/).
-2. Go to **Workers & Pages** → **Create application** → **Pages** → **Connect to Git**.
-3. Select `VishnuHomeProducts` repository.
-
-### Step 2: Build Settings
-- **Framework preset**: `Next.js`
-- **Build command**: `npx @cloudflare/next-on-pages`
-- **Build output directory**: `.vercel/output/static`
-- **Environment variables**:
-  - `NODE_VERSION`: `18`
-
-### Why this beats Vercel:
-- **Unlimited bandwidth** (no 100GB cap).
-- **100,000 free requests per day** (3,000,000 per month).
-- Edge nodes across Mumbai, Bengaluru, Delhi, Chennai, Hyderabad, and 300+ cities globally.
-
----
-
-## Option 3: Replace Supabase with Turso Database (1 Billion Reads Free)
-
-To eliminate the 7-day inactivity pause and connection pool limits of Supabase:
-
-### Step 1: Sign up for Turso
-1. Visit [https://turso.tech/](https://turso.tech/).
-2. Free tier includes:
-   - **1,000,000,000 row reads / month**
-   - **9 GB of database storage**
-   - **500 databases**
-   - **Never pauses or goes to sleep**
-
-### Step 2: Create Database
-```bash
-# Using Turso CLI
-turso db create vishnu-db
-turso db show vishnu-db --url
-turso db tokens create vishnu-db
-```
-
-### Step 3: Add to `.env.local`
-```env
-TURSO_DATABASE_URL=libsql://vishnu-db-[username].turso.io
-TURSO_AUTH_TOKEN=your-turso-jwt-token
-```
-The application will automatically detect these credentials using [src/lib/tursoDb.ts](file:///d:/VishnuHomeProducts/src/lib/tursoDb.ts) without installing heavy client libraries.
-
----
-
-## Local Development & Docker Verification
-You can also run the entire production container on your local machine:
-```bash
+# Production container locally
 docker compose up --build -d
 ```
-Then visit `http://localhost:3000`.
+Visit [http://localhost:3000](http://localhost:3000).

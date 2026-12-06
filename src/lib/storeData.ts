@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { createAdminClient } from '@/lib/supabase/server';
+import { isTursoConfigured, executeTursoQuery, ensureTursoSchema } from '@/lib/tursoDb';
 
 export interface StoreCoupon {
   code: string;
@@ -201,6 +202,58 @@ const DEFAULT_QUERIES: CustomerQuery[] = [
 
 declare global {
   var __vishnu_store_data: PersistedStoreData | undefined;
+  var __vishnu_store_turso_ts: number | undefined;
+}
+
+const STORE_KV_TTL_MS = 60 * 1000;
+
+async function hydrateStoreDataFromTurso(): Promise<PersistedStoreData> {
+  const local = loadStoreData();
+  if (!isTursoConfigured()) return local;
+
+  const lastSync = global.__vishnu_store_turso_ts || 0;
+  if (Date.now() - lastSync < STORE_KV_TTL_MS && global.__vishnu_store_data) {
+    return global.__vishnu_store_data;
+  }
+
+  try {
+    await ensureTursoSchema();
+    const rows = await executeTursoQuery('SELECT key, value FROM store_kv;');
+    if (Array.isArray(rows) && rows.length > 0) {
+      const nextStore: PersistedStoreData = { ...local };
+      for (const row of rows) {
+        try {
+          const parsed = JSON.parse(row.value);
+          if (row.key === 'coupons' && Array.isArray(parsed)) nextStore.coupons = parsed;
+          if (row.key === 'reviews' && Array.isArray(parsed)) nextStore.reviews = parsed;
+          if (row.key === 'queries' && Array.isArray(parsed)) nextStore.queries = parsed;
+          if (row.key === 'settings' && parsed) nextStore.settings = { ...DEFAULT_SETTINGS, ...parsed };
+        } catch {}
+      }
+      saveStoreData(nextStore);
+      global.__vishnu_store_turso_ts = Date.now();
+      return nextStore;
+    }
+  } catch (tursoErr) {
+    console.warn('Turso store_kv hydrate note:', tursoErr);
+  }
+
+  global.__vishnu_store_turso_ts = Date.now();
+  return local;
+}
+
+async function persistStoreSectionToTurso(key: keyof PersistedStoreData, value: any): Promise<void> {
+  if (!isTursoConfigured()) return;
+  try {
+    await ensureTursoSchema();
+    await executeTursoQuery(
+      `INSERT OR REPLACE INTO store_kv (key, value, updated_at) VALUES (?, ?, ?);`,
+      [key, JSON.stringify(value), new Date().toISOString()]
+    );
+    global.__vishnu_store_turso_ts = Date.now();
+  } catch (tursoErr) {
+    console.warn(`Turso store_kv save (${key}) note:`, tursoErr);
+  }
 }
 
 const STORE_DATA_FILE = process.env.VERCEL
@@ -255,12 +308,12 @@ function saveStoreData(data: PersistedStoreData) {
 // ================= COUPONS =================
 
 export async function getAllCoupons(): Promise<StoreCoupon[]> {
-  const store = loadStoreData();
+  const store = await hydrateStoreDataFromTurso();
   return store.coupons;
 }
 
 export async function createOrUpdateCoupon(coupon: Omit<StoreCoupon, 'uses'> & { uses?: number }): Promise<StoreCoupon[]> {
-  const store = loadStoreData();
+  const store = await hydrateStoreDataFromTurso();
   const code = coupon.code.trim().toUpperCase();
   const existingIdx = store.coupons.findIndex((c) => c.code === code);
 
@@ -281,34 +334,38 @@ export async function createOrUpdateCoupon(coupon: Omit<StoreCoupon, 'uses'> & {
   }
 
   saveStoreData(store);
+  await persistStoreSectionToTurso('coupons', store.coupons);
   return store.coupons;
 }
 
 export async function toggleCouponActive(code: string): Promise<StoreCoupon[]> {
-  const store = loadStoreData();
+  const store = await hydrateStoreDataFromTurso();
   const normalized = code.trim().toUpperCase();
   store.coupons = store.coupons.map((c) =>
     c.code === normalized ? { ...c, active: !c.active } : c
   );
   saveStoreData(store);
+  await persistStoreSectionToTurso('coupons', store.coupons);
   return store.coupons;
 }
 
 export async function deleteCouponByCode(code: string): Promise<StoreCoupon[]> {
-  const store = loadStoreData();
+  const store = await hydrateStoreDataFromTurso();
   const normalized = code.trim().toUpperCase();
   store.coupons = store.coupons.filter((c) => c.code !== normalized);
   saveStoreData(store);
+  await persistStoreSectionToTurso('coupons', store.coupons);
   return store.coupons;
 }
 
 export async function incrementCouponUse(code: string): Promise<void> {
-  const store = loadStoreData();
+  const store = await hydrateStoreDataFromTurso();
   const normalized = code.trim().toUpperCase();
   store.coupons = store.coupons.map((c) =>
     c.code === normalized ? { ...c, uses: (c.uses || 0) + 1 } : c
   );
   saveStoreData(store);
+  await persistStoreSectionToTurso('coupons', store.coupons);
 }
 
 export async function validateStoreCoupon(
@@ -388,7 +445,7 @@ export async function validateStoreCoupon(
 // ================= REVIEWS =================
 
 export async function getAllReviews(onlyApproved = false, productSlug?: string): Promise<ProductReview[]> {
-  const store = loadStoreData();
+  const store = await hydrateStoreDataFromTurso();
   let list = [...store.reviews];
   if (onlyApproved) {
     list = list.filter((r) => r.approved);
@@ -409,7 +466,7 @@ export async function addProductReview(
     verified_buyer?: boolean;
   }
 ): Promise<ProductReview> {
-  const store = loadStoreData();
+  const store = await hydrateStoreDataFromTurso();
   const newReview: ProductReview = {
     id: 'rev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
     product_id: review.product_id,
@@ -425,34 +482,37 @@ export async function addProductReview(
   };
   store.reviews.unshift(newReview);
   saveStoreData(store);
+  await persistStoreSectionToTurso('reviews', store.reviews);
   return newReview;
 }
 
 export async function toggleReviewApproval(id: string): Promise<ProductReview[]> {
-  const store = loadStoreData();
+  const store = await hydrateStoreDataFromTurso();
   store.reviews = store.reviews.map((r) => (r.id === id ? { ...r, approved: !r.approved } : r));
   saveStoreData(store);
+  await persistStoreSectionToTurso('reviews', store.reviews);
   return store.reviews;
 }
 
 export async function deleteReviewById(id: string): Promise<ProductReview[]> {
-  const store = loadStoreData();
+  const store = await hydrateStoreDataFromTurso();
   store.reviews = store.reviews.filter((r) => r.id !== id);
   saveStoreData(store);
+  await persistStoreSectionToTurso('reviews', store.reviews);
   return store.reviews;
 }
 
 // ================= QUERIES =================
 
 export async function getAllQueries(): Promise<CustomerQuery[]> {
-  const store = loadStoreData();
+  const store = await hydrateStoreDataFromTurso();
   return store.queries;
 }
 
 export async function addCustomerQuery(
   query: Omit<CustomerQuery, 'id' | 'created_at' | 'status'>
 ): Promise<CustomerQuery> {
-  const store = loadStoreData();
+  const store = await hydrateStoreDataFromTurso();
   const newQuery: CustomerQuery = {
     id: 'q-' + Date.now(),
     name: query.name.trim(),
@@ -465,6 +525,7 @@ export async function addCustomerQuery(
   };
   store.queries.unshift(newQuery);
   saveStoreData(store);
+  await persistStoreSectionToTurso('queries', store.queries);
   return newQuery;
 }
 
@@ -473,28 +534,30 @@ export async function updateCustomerQueryStatus(
   status: CustomerQuery['status'],
   reply?: string
 ): Promise<CustomerQuery[]> {
-  const store = loadStoreData();
+  const store = await hydrateStoreDataFromTurso();
   store.queries = store.queries.map((q) =>
     q.id === id ? { ...q, status, reply: reply !== undefined ? reply : q.reply } : q
   );
   saveStoreData(store);
+  await persistStoreSectionToTurso('queries', store.queries);
   return store.queries;
 }
 
 // ================= STORE SETTINGS =================
 
 export async function getStoreConfig(): Promise<StoreConfig> {
-  const store = loadStoreData();
+  const store = await hydrateStoreDataFromTurso();
   return store.settings || DEFAULT_SETTINGS;
 }
 
 export async function updateStoreConfig(patch: Partial<StoreConfig>): Promise<StoreConfig> {
-  const store = loadStoreData();
+  const store = await hydrateStoreDataFromTurso();
   store.settings = {
     ...(store.settings || DEFAULT_SETTINGS),
     ...patch,
   };
   saveStoreData(store);
+  await persistStoreSectionToTurso('settings', store.settings);
   return store.settings;
 }
 

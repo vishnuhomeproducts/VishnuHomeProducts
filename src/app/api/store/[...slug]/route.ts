@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isTursoConfigured } from '@/lib/tursoDb';
 import {
   getAllCoupons,
   validateStoreCoupon,
@@ -18,6 +19,19 @@ export async function GET(
   { params }: { params: { slug: string[] } }
 ) {
   const action = params.slug?.[0] || '';
+
+  // 0. Health Check / Keep-Alive Ping: /api/store/health
+  if (action === 'health') {
+    return NextResponse.json(
+      {
+        status: 'ok',
+        service: 'vishnu-home-products',
+        database: isTursoConfigured() ? 'turso' : 'local',
+        timestamp: new Date().toISOString(),
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
 
   // 1. Coupons Validation / Listing
   if (action === 'coupons-validate' || action === 'coupons') {

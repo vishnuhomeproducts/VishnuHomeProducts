@@ -1,0 +1,56 @@
+# ==============================================================================
+# Render.com Blueprint — 100% Free Tier (NO Credit Card Required)
+# ==============================================================================
+# How to Deploy (Zero Credit Card):
+# 1. Go to https://dashboard.render.com -> Sign up with GitHub (NO card needed)
+# 2. Click "New +" -> "Blueprint" -> Select VishnuHomeProducts repository
+# 3. Render automatically reads this file and configures the Singapore server
+# 4. Paste your Turso / Razorpay / Cloudinary keys when prompted & deploy!
+# ==============================================================================
+
+services:
+  - type: web
+    name: vishnu-home-products
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    healthCheckPath: /api/store/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: HOSTNAME
+        value: "0.0.0.0"
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: NEXT_PUBLIC_RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: DELHIVERY_API_TOKEN
+        sync: false
+      - key: DELHIVERY_CLIENT_NAME
+        value: "VISHNU HOME PRODUCTS B2C"
+      - key: DELHIVERY_ENVIRONMENT
+        value: production
+      - key: DELHIVERY_PICKUP_LOCATION
+        value: "VISHNU HOME PRODUCTS B2C"
+      - key: DELHIVERY_PICKUP_PINCODE
+        value: "560054"
+      - key: DELHIVERY_PICKUP_PHONE
+        value: "8310229876"

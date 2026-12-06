@@ -1,0 +1,23 @@
+name: Keep-Alive Ping (Prevent Free Container Sleep)
+
+# Runs every 14 minutes to keep free Render / Hugging Face Spaces warm.
+# Skips silently if KEEP_ALIVE_URL repository variable is not set.
+# 100% Free — No credit card required.
+
+on:
+  schedule:
+    - cron: '*/14 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    if: ${{ vars.KEEP_ALIVE_URL != '' }}
+    steps:
+      - name: Ping Store Health Endpoint
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${{ vars.KEEP_ALIVE_URL }}/api/store/health")
+          echo "Keep-alive ping HTTP status: $STATUS"
+          if [ "$STATUS" -ge 500 ]; then
+            exit 1
+          fi

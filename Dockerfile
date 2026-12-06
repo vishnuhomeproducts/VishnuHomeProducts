@@ -1,13 +1,13 @@
 # ==============================================================================
 # Vishnu Home Products — Production Dockerfile (Next.js 14 Standalone Mode)
 # ==============================================================================
-# Compatible with:
-# - Oracle Cloud Always Free Tier (ARM64 Ampere / AMD64)
-# - Coolify / CapRover / Dokku (Self-hosted PaaS)
-# - Any $0-$5 VPS (Hetzner, DigitalOcean, Linode, AWS EC2)
+# 100% Zero-Credit-Card Hosting Compatible:
+# - Render Free Web Service (uses render.yaml, 750 hrs/mo free, NO card)
+# - Hugging Face Docker Spaces (2 vCPU + 16 GB RAM free, NO card)
+# - Local Docker / Coolify / Any VPS
 # ==============================================================================
 
-FROM node:18-alpine AS base
+FROM node:20-alpine AS base
 
 # Install libc6-compat for Alpine compatibility
 RUN apk add --no-cache libc6-compat
@@ -46,12 +46,11 @@ RUN adduser --system --uid 1001 nextjs
 COPY --from=builder /app/public ./public
 
 # Automatically leverage output traces to reduce image size
-# https://nextjs.org/docs/advanced-features/output-file-tracing
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
 USER nextjs
 
-EXPOSE 3000
+EXPOSE 3000 7860
 
 CMD ["node", "server.js"]

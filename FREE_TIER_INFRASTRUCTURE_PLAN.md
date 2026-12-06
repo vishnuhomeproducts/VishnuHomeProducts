@@ -1,6 +1,6 @@
-# Vishnu Home Products — Free-Tier Infrastructure & Global Scaling Plan
+# Vishnu Home Products — Zero-Credit-Card Free-Tier Infrastructure & Global Scaling Plan
 
-> **Objective:** Maintain a 100% free ($0/month) operational infrastructure for Vishnu Home Products that scales reliably from Bengaluru local delivery to Pan-India and worldwide shipping without hitting compute limits, database pauses, or bandwidth throttles.
+> **Objective:** Maintain a 100% free (**\$0/month, ZERO credit card required anywhere**) operational infrastructure for Vishnu Home Products that scales reliably from Bengaluru local delivery to Pan-India and worldwide shipping without hitting compute limits, database pauses, or bandwidth throttles.
 
 ---
 
@@ -32,111 +32,98 @@ To prevent Vishnu Home Products from experiencing the same CPU and function exha
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│                   VISHNU HOME PRODUCTS TRAFFIC FLOW                    │
+│              VISHNU HOME PRODUCTS (ZERO CREDIT CARD STACK)             │
 ├────────────────────────────────────────────────────────────────────────┤
 │                                                                        │
 │   [ Global End User / Buyer ]                                          │
 │                │                                                       │
 │                ▼                                                       │
-│   [ Vercel / Cloudflare Edge CDN ]                                     │
-│     ├── 25 of 27 Pages Cached (0ms CPU, 0 Function Invocations) ──────► Instant Response (2ms)
+│   [ Edge CDN (Cloudflare Proxy / Netlify / Render) ]                   │
+│     ├── 25 Static Pages Cached (0ms CPU, 0 Function Invocations) ──────► 2ms Load
 │     │   (Home, About, Shop, Combos, Bulk, Recipes, Policies)           │
 │     │                                                                  │
-│     └── Dynamic Action Required (Cart checkout, payment, auth)         │
+│     └── Cached APIs (s-maxage=3600) & Dynamic Checkout Actions         │
 │                │                                                       │
 │                ▼                                                       │
-│   [ 7 Consolidated Catch-All Serverless Routers ]                     │
-│     ├── /api/orders/[...slug]                                          │
-│     ├── /api/razorpay/[...slug]                                        │
-│     ├── /api/admin/[...slug]                                           │
-│     └── /api/delhivery/[...slug]                                       │
+│   [ 7 Consolidated Catch-All Serverless / Standalone Routers ]         │
+│     ├── /api/orders/[...slug]   ├── /api/razorpay/[...slug]            │
+│     ├── /api/admin/[...slug]    ├── /api/delhivery/[...slug]           │
+│     ├── /api/products           └── /api/store/[...slug] (/health)     │
 │                │                                                       │
 │                ▼                                                       │
-│   [ Shielded Storage & Fast Fallback Store ]                           │
-│     ├── In-memory & local JSON fast store                              │
-│     └── Offloaded Media (Cloudinary CDN — Zero Vercel bandwidth used) │
+│   [ Turso LibSQL Cloud DB (AWS Mumbai) — NO CREDIT CARD ]              │
+│     ├── orders + products + store_kv (coupons, reviews, settings)      │
+│     ├── 1 Billion reads/month FREE & NEVER pauses after inactivity     │
+│     └── Media offloaded to Cloudinary CDN (NO credit card)             │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-1. **Static Site Generation (SSG) for 93% of the Site:**
+1. **Static Site Generation (SSG) for Most Pages:**
    - In production (`next build`), **25 out of 27 routes** are pre-rendered as `○ (Static)` HTML files.
-   - When visitors browse products, read recipes, or review combos, the requests are served directly from edge CDN cache. **Zero serverless functions are invoked and 0.00ms of CPU time is billed.**
-2. **Consolidated Serverless Routers (7 Functions vs 30+ Functions):**
-   - Vercel Hobby limits applications to 12 serverless functions.
-   - All backend operations are unified into 7 catch-all `[...slug]` routers. This eliminates cold-start cascades and reduces memory footprints.
-3. **Stateless HMAC Authentication & Local Session Hydration:**
-   - Client applications use cryptographic HMAC-SHA256 session tokens.
-   - User sessions and tenant scoping are resolved synchronously without firing outbound network calls to Supabase on every route change.
-4. **Tenant Isolation at Query Layer:**
-   - Strict `getOrdersForUser(email, userId)` prevents cross-account data leakage and keeps customer queries scoped, fast, and lightweight.
+   - Requests for static pages are served straight from edge CDN cache with **0.00ms of server CPU time**.
+2. **1-Hour Edge CDN Caching & 5-Minute Memory Cache:**
+   - `/api/products`, `/api/store/settings`, `/api/store/reviews`, and `/api/store/coupons` send `Cache-Control: public, s-maxage=1800..3600, stale-while-revalidate=86400`.
+   - `productsStore.ts` caches reads in memory for 5 minutes and invalidates automatically on Admin edits.
+3. **Full Turso LibSQL Persistence (`orders`, `products`, `store_kv`):**
+   - `src/lib/tursoDb.ts` auto-creates and migrates tables in Turso (`ensureTursoSchema()`) with zero external SDK overhead.
+   - Both `ordersStore.ts`, `productsStore.ts`, and `storeData.ts` read/write to Turso (`aws-ap-south-1` Mumbai), giving **1 Billion free row reads/month** with **zero 7-day pause**.
+4. **Consolidated Routers & Standalone Docker Build:**
+   - API routes stay consolidated into 7 router files, and `next.config.mjs` outputs `standalone` mode (`Dockerfile` + `render.yaml` + `netlify.toml` included).
 
 ---
 
-## 3. Alternative Hosting & Database Platforms for Zero-Cost Worldwide Scale
+## 3. 100% Zero-Credit-Card Hosting & Database Stack
 
-If traffic expands rapidly across India and international markets, the following alternative platforms offer significantly higher or unlimited free allowances:
+Every platform below has a generous permanent free plan and **does NOT require any credit card**:
 
-### A. Hosting & Compute Alternatives
+### A. Hosting & Compute Platforms (No Credit Card Required)
 
-| Provider | Free Bandwidth | Request / CPU Allowance | Concurrency / Limits | Best For |
-| :--- | :--- | :--- | :--- | :--- |
-| **Vercel (Hobby)** | 100 GB / month | **4 hours Active CPU** (Fluid) · 1M invocations | 12 functions max | Fast iteration & Next.js native features |
-| **Cloudflare Pages** | **UNLIMITED** | **100,000 Worker requests/day** (3M/mo) · Unlimited static | Unlimited static edge | High-traffic global e-commerce |
-| **Oracle Cloud Always Free** | **10 TB / month** | **4 ARM Ampere Cores + 24 GB RAM** (100% Free Forever) | Fully dedicated VPS (no function caps) | Unlimited self-hosted backend + DB via Coolify |
-| **Netlify (Free)** | 100 GB / month | 125k serverless invocations · 300 build mins | Similar to Vercel | Backup serverless hosting |
+| Provider | Credit Card? | Free Bandwidth | Compute / CPU Allowance | Cold Sleep / Notes | Ready Config in Repo |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| **Netlify (Free)** | ❌ **NO** | 100 GB / month | 125k serverless functions · 300 build mins/mo | Never sleeps · Native Next.js SSR | [netlify.toml](file:///d:/VishnuHomeProducts/netlify.toml) |
+| **Render (Free Web Service)** | ❌ **NO** | 100 GB / month | **750 container hours/month** · 512 MB RAM · Singapore region | Sleeps after 15m idle (solved by Keep-Alive workflow) | [render.yaml](file:///d:/VishnuHomeProducts/render.yaml) & [Dockerfile](file:///d:/VishnuHomeProducts/Dockerfile) |
+| **Hugging Face Docker Space** | ❌ **NO** | Unmetered fair-use | **2 vCPU + 16 GB RAM + 50 GB Disk** permanently free | Sleeps after 48h idle (solved by Keep-Alive workflow) | [Dockerfile](file:///d:/VishnuHomeProducts/Dockerfile) |
+| **Cloudflare DNS + CDN Proxy** | ❌ **NO** | **UNLIMITED** | Caches static assets & `/api/products` globally | Put in front of Render/Netlify domain for unlimited bandwidth | Edge `Cache-Control` headers |
 
-### B. Database & Storage Alternatives
+### B. Database, Media & Email (No Credit Card Required)
 
-| Database | Free Tier Storage | Read / Write Free Limits | Inactivity Sleep / Pause? | Verdict for Vishnu |
-| :--- | :--- | :--- | :---: | :--- |
-| **Turso (LibSQL)** | 9 GB | **1 Billion row reads/month** · 25M writes/month | ❌ **Never pauses** | **Top Recommendation** for global catalog & orders |
-| **Cloudflare D1** | 5 GB | **5 Million reads/day** (150M/mo) · 100k writes/day | ❌ **Never pauses** | Excellent if hosted on Cloudflare Pages |
-| **Neon PostgreSQL** | 0.5 GB | Unmetered within storage | ⚠️ Sleeps after 5 min idle | Fast cold boot, but causes ~1s first query delay |
-| **Supabase** | 500 MB | 50,000 Monthly Active Users | ⚠️ Pauses after 7 days inactivity | Requires pooler on Port 6543 |
-
----
-
-## 4. Scaling Strategy: 3-Phase Execution Roadmap
-
-### Phase 1: Optimized Vercel Deployment (Current Phase — 0 to 50,000 monthly orders)
-* **Status:** Fully configured and verified in repository.
-* **Cost:** **$0.00 / month**.
-* **Protective Measures:**
-  1. Maintain 25 static pre-rendered routes.
-  2. Maintain 7 consolidated catch-all serverless functions.
-  3. Store catalog and customer data in fast local store with optional Supabase transaction pooler (port 6543).
-  4. Offload all product images to Cloudinary / external CDN to protect Vercel Origin Transfer limits.
-
-### Phase 2: Edge Migration to Cloudflare Pages + Turso (50,000 to 500,000 monthly visits)
-* **Trigger:** If Vercel Fluid CPU usage consistently exceeds 3.0 hours (75% of limit).
-* **Cost:** **$0.00 / month**.
-* **Action Steps:**
-  1. Deploy frontend Next.js application to **Cloudflare Pages** via `@cloudflare/next-on-pages` or OpenNext.
-  2. Benefit from **unlimited free bandwidth** and global edge caching across 300+ edge locations.
-  3. Connect backend data layer to **Turso Database**, taking advantage of **1,000,000,000 free monthly row reads** without project pauses.
-
-### Phase 3: Dedicated Autonomous Cloud (Oracle Always Free + Coolify) (Enterprise Scale)
-* **Trigger:** Worldwide brand expansion, high volume wholesale bulk ordering, continuous live logistics integrations.
-* **Cost:** **$0.00 / month** (leveraging Oracle Cloud's permanent Free Tier).
-* **Action Steps:**
-  1. Provision an **Oracle Cloud Always Free VM.Standard.A1.Flex** instance (4 OCPU, 24 GB RAM, 200 GB SSD).
-  2. Install **Coolify** (self-hosted open-source PaaS).
-  3. Run the Next.js production build in Docker alongside a dedicated PostgreSQL instance.
-  4. Enjoy **10 Terabytes of free monthly bandwidth** with zero function execution timeouts and zero vendor lock-in.
+| Service | Credit Card? | Free Tier Allowance | Inactivity Pause? | Status in Repo |
+| :--- | :---: | :--- | :---: | :--- |
+| **Turso (LibSQL)** | ❌ **NO** | **1 Billion reads/month**, 25M writes/mo, 9 GB storage | ❌ **Never pauses** | ✅ **Live & Connected** (`src/lib/tursoDb.ts`) |
+| **Cloudinary** | ❌ **NO** | 25 Credits/mo (~25 GB bandwidth + storage + WebP) | ❌ **Never pauses** | ✅ Integrated (`src/lib/cloudinary.ts`) |
+| **Resend** | ❌ **NO** | 3,000 transactional emails/month (100/day) | ❌ **Never pauses** | ✅ Integrated (`src/lib/resend.ts`) |
+| **GitHub Actions Keep-Alive** | ❌ **NO** | 2,000 mins/mo (private) / Unlimited (public) | Keeps Render/HF awake 24/7 | ✅ Added (`.github/workflows/keep-alive.yml`) |
 
 ---
 
-## 5. Production Optimization Checklist for Developers
+## 4. Scaling Strategy Without Credit Cards: 3-Phase Roadmap
+
+### Phase 1: Netlify Free + Turso + Cloudinary (Instant Serverless — \$0, No Card)
+* **Cost:** **\$0.00 / month**, Zero credit card.
+* **Why start here:** Sign up on Netlify with GitHub (`netlify.toml` is ready), add your env vars, and deploy in 2 minutes. No sleeping containers, native Next.js 14 SSR, and Turso Mumbai stores all orders/products/coupons/settings.
+
+### Phase 2: Render Free Container + Cloudflare CDN Proxy (\$0, Unlimited CDN Cache, No Card)
+* **Cost:** **\$0.00 / month**, Zero credit card.
+* **Why move here:** Uses `render.yaml` + `Dockerfile` (750 hrs/mo free in Singapore region — low latency to Bengaluru/India) with `/api/store/health` pinged every 14 minutes by `.github/workflows/keep-alive.yml` so it stays warm 24/7. Put Cloudflare Free DNS Proxy in front of your custom domain for unlimited CDN caching.
+
+### Phase 3: Hugging Face Spaces 16 GB RAM Docker Container (\$0, High-Memory Scale, No Card)
+* **Cost:** **\$0.00 / month**, Zero credit card.
+* **Why scale here:** When you need heavy server memory (bulk catalog uploads, large spreadsheets, high concurrent traffic) without paying for a VPS, deploy our `Dockerfile` to a **Hugging Face Docker Space** for **2 vCPU + 16 GB RAM + 50 GB Disk** at zero cost.
+
+---
+
+## 5. Production Optimization Checklist
 
 - [x] Pre-render static pages (`○ (Static)`) in `next.config.mjs`
-- [x] Consolidate API handlers into catch-all routers (`src/app/api/**/[...slug]/route.ts`)
-- [x] Isolate customer tenant data at query level (`getOrdersForUser`)
-- [x] Shield admin seed demo records from customer accounts
-- [x] Clean and validate email input fields with no hardcoded placeholders
-- [x] Offload product images to external CDN / Cloudinary
-- [ ] Add `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400` to static public product API responses
-- [ ] In production Vercel dashboard, disable Speed Insights and Web Analytics if they approach their 10k/50k caps
-- [ ] Maintain GitHub commit pushes with `vishnuhomeproduct@gmail.com` author identity
+- [x] Consolidate API handlers into 7 routers (`src/app/api/**`)
+- [x] Add `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400` to catalog & settings APIs
+- [x] Wire Turso LibSQL persistence across `ordersStore.ts`, `productsStore.ts`, and `storeData.ts` (`orders`, `products`, `store_kv`)
+- [x] Auto-migrate Turso schema safely on boot (`ensureTursoSchema`)
+- [x] Remove all credit-card-requiring providers (Oracle Cloud removed)
+- [x] Add `.dockerignore`, `Dockerfile`, `render.yaml`, `netlify.toml`, and `keep-alive.yml`
+- [x] Add `/api/store/health` keep-alive & container health check endpoint
+- [x] Isolate customer tenant data (`getOrdersForUser`) and shield demo seed orders
+- [x] Offload product images to Cloudinary CDN (`src/lib/cloudinary.ts`)
 
 ---
 *Document maintained by the Vishnu Home Products Engineering Team.*

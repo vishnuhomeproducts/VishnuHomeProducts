@@ -1,6 +1,6 @@
 import { AdminOrder, CustomerProfile, AbandonedCart, AdminStats } from '@/types/admin';
 import { createAdminClient } from '@/lib/supabase/server';
-import { isTursoConfigured, executeTursoQuery } from '@/lib/tursoDb';
+import { isTursoConfigured, executeTursoQuery, ensureTursoSchema } from '@/lib/tursoDb';
 import fs from 'fs';
 import path from 'path';
 
@@ -272,15 +272,25 @@ function persistOrders(orders: AdminOrder[]) {
 }
 
 export async function getAllAdminOrders(): Promise<AdminOrder[]> {
-  // 1. Attempt to read from Turso if configured (1 Billion reads/month, zero pause)
+  // 1. Attempt to read from Turso if configured (1 Billion reads/month, zero pause, zero credit card)
   if (isTursoConfigured()) {
     try {
+      await ensureTursoSchema();
       const rows = await executeTursoQuery('SELECT * FROM orders ORDER BY created_at DESC;');
       if (Array.isArray(rows) && rows.length > 0) {
+        const safeJson = (val: any, fallback: any) => {
+          if (typeof val !== 'string') return val ?? fallback;
+          try {
+            return JSON.parse(val || 'null') ?? fallback;
+          } catch {
+            return fallback;
+          }
+        };
         const tursoOrders: AdminOrder[] = rows.map((row: any) => ({
           id: row.id,
           order_number: row.order_number || row.id,
-          items: typeof row.items === 'string' ? JSON.parse(row.items || '[]') : row.items || [],
+          user_id: row.user_id || undefined,
+          items: safeJson(row.items, []),
           subtotal: Number(row.subtotal) || 0,
           delivery_fee: Number(row.delivery_fee) || 0,
           discount: Number(row.discount) || 0,
@@ -289,19 +299,23 @@ export async function getAllAdminOrders(): Promise<AdminOrder[]> {
           status: row.status || 'confirmed',
           payment_status: row.payment_status || 'paid',
           payment_method: row.payment_method || 'razorpay',
-          razorpay_order_id: row.razorpay_order_id,
-          razorpay_payment_id: row.razorpay_payment_id,
+          razorpay_order_id: row.razorpay_order_id || undefined,
+          razorpay_payment_id: row.razorpay_payment_id || undefined,
+          razorpay_signature: row.razorpay_signature || undefined,
           shipping_name: row.shipping_name || 'Customer',
           shipping_phone: row.shipping_phone || '',
           shipping_email: row.shipping_email || '',
-          shipping_address: typeof row.shipping_address === 'string' ? JSON.parse(row.shipping_address || '{}') : row.shipping_address || {},
+          shipping_address: safeJson(row.shipping_address, {}),
           delivery_type: row.delivery_type || 'pan_india_courier',
           courier_partner: row.courier_partner || 'Pending',
           tracking_awb: row.tracking_awb || '',
           expected_delivery: row.expected_delivery || '',
+          admin_notes: row.admin_notes || '',
+          is_seen: Boolean(Number(row.is_seen)),
+          is_archived: Boolean(Number(row.is_archived)),
+          delhivery_details: safeJson(row.delhivery_details, undefined),
           created_at: row.created_at || new Date().toISOString(),
-          is_seen: true,
-          is_archived: false,
+          updated_at: row.updated_at || undefined,
         }));
         const persisted = loadPersistedOrders();
         const existingIds = new Set(tursoOrders.map((o) => o.id));
@@ -470,12 +484,15 @@ export async function createOrderInStore(orderData: Partial<AdminOrder>): Promis
   // Also push to Turso if configured (1B reads/month, zero pause)
   if (isTursoConfigured()) {
     try {
+      await ensureTursoSchema();
       await executeTursoQuery(
-        `INSERT OR REPLACE INTO orders (id, order_number, created_at, shipping_name, shipping_phone, shipping_email, shipping_address, items, subtotal, delivery_fee, discount, total, coupon_code, status, payment_status, payment_method, razorpay_order_id, razorpay_payment_id, razorpay_signature, delivery_type, courier_partner, tracking_awb) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+        `INSERT OR REPLACE INTO orders (id, order_number, user_id, created_at, updated_at, shipping_name, shipping_phone, shipping_email, shipping_address, items, subtotal, delivery_fee, discount, total, coupon_code, status, payment_status, payment_method, razorpay_order_id, razorpay_payment_id, razorpay_signature, delivery_type, courier_partner, tracking_awb, expected_delivery, admin_notes, is_seen, is_archived, delhivery_details) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
         [
           newOrder.id,
           newOrder.order_number,
+          newOrder.user_id || null,
           newOrder.created_at,
+          newOrder.updated_at || newOrder.created_at,
           newOrder.shipping_name,
           newOrder.shipping_phone,
           newOrder.shipping_email,
@@ -495,6 +512,11 @@ export async function createOrderInStore(orderData: Partial<AdminOrder>): Promis
           newOrder.delivery_type,
           newOrder.courier_partner,
           newOrder.tracking_awb || '',
+          newOrder.expected_delivery || '',
+          newOrder.admin_notes || '',
+          newOrder.is_seen ? 1 : 0,
+          newOrder.is_archived ? 1 : 0,
+          newOrder.delhivery_details ? JSON.stringify(newOrder.delhivery_details) : null,
         ]
       );
     } catch (tursoErr) {
@@ -560,6 +582,49 @@ export async function updateOrderInStore(
     // Non-fatal
   }
 
+  // Persist order update to Turso if configured
+  if (isTursoConfigured()) {
+    try {
+      await ensureTursoSchema();
+      await executeTursoQuery(
+        `INSERT OR REPLACE INTO orders (id, order_number, user_id, created_at, updated_at, shipping_name, shipping_phone, shipping_email, shipping_address, items, subtotal, delivery_fee, discount, total, coupon_code, status, payment_status, payment_method, razorpay_order_id, razorpay_payment_id, razorpay_signature, delivery_type, courier_partner, tracking_awb, expected_delivery, admin_notes, is_seen, is_archived, delhivery_details) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+        [
+          updatedOrder.id,
+          updatedOrder.order_number,
+          updatedOrder.user_id || null,
+          updatedOrder.created_at,
+          updatedOrder.updated_at || new Date().toISOString(),
+          updatedOrder.shipping_name,
+          updatedOrder.shipping_phone,
+          updatedOrder.shipping_email,
+          JSON.stringify(updatedOrder.shipping_address),
+          JSON.stringify(updatedOrder.items),
+          updatedOrder.subtotal,
+          updatedOrder.delivery_fee,
+          updatedOrder.discount,
+          updatedOrder.total,
+          updatedOrder.coupon_code || '',
+          updatedOrder.status,
+          updatedOrder.payment_status,
+          updatedOrder.payment_method,
+          updatedOrder.razorpay_order_id || '',
+          updatedOrder.razorpay_payment_id || '',
+          updatedOrder.razorpay_signature || '',
+          updatedOrder.delivery_type,
+          updatedOrder.courier_partner,
+          updatedOrder.tracking_awb || '',
+          updatedOrder.expected_delivery || '',
+          updatedOrder.admin_notes || '',
+          updatedOrder.is_seen ? 1 : 0,
+          updatedOrder.is_archived ? 1 : 0,
+          updatedOrder.delhivery_details ? JSON.stringify(updatedOrder.delhivery_details) : null,
+        ]
+      );
+    } catch (tursoErr) {
+      console.warn('Turso update note:', tursoErr);
+    }
+  }
+
   // Sync new orders to Google Sheets if configured
   if (process.env.GOOGLE_SHEETS_WEBHOOK_URL) {
     try {
@@ -592,6 +657,19 @@ export async function archiveOrderInStore(id: string): Promise<boolean> {
 
   currentOrders[index].is_archived = true;
   persistOrders([...currentOrders]);
+
+  if (isTursoConfigured()) {
+    try {
+      await ensureTursoSchema();
+      await executeTursoQuery(
+        `UPDATE orders SET is_archived = 1, updated_at = ? WHERE id = ?;`,
+        [new Date().toISOString(), id]
+      );
+    } catch (tursoErr) {
+      console.warn('Turso archive note:', tursoErr);
+    }
+  }
+
   return true;
 }
 

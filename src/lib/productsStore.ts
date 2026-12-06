@@ -1,6 +1,12 @@
 import { Product } from '@/types';
 import { SAMPLE_PRODUCTS } from '@/lib/data/sampleProducts';
 import { createAdminClient } from '@/lib/supabase/server';
+import {
+  isTursoConfigured,
+  executeTursoQuery,
+  executeTursoBatch,
+  ensureTursoSchema,
+} from '@/lib/tursoDb';
 import fs from 'fs';
 import path from 'path';
 
@@ -73,8 +79,104 @@ function persistProducts(products: Product[]) {
   }
 }
 
+function safeJsonParse<T>(val: any, fallback: T): T {
+  if (typeof val !== 'string') return (val as T) ?? fallback;
+  try {
+    return (JSON.parse(val) as T) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function mapTursoProductRow(row: any): Product {
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug || String(row.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    description: row.description || '',
+    ingredients: row.ingredients || '',
+    storage: row.storage || '',
+    category: row.category || 'Pickles & Thokkus',
+    brand: row.brand || 'Vishnu Home Products',
+    emoji: row.emoji || '🥣',
+    images: safeJsonParse<string[]>(row.images, ['/images/products/placeholder.jpg']),
+    sizes: safeJsonParse<Product['sizes']>(row.sizes, [{ label: '500g', price: 190, mrp: 230 }]),
+    tiered_price_type: (row.tiered_price_type as Product['tiered_price_type']) || undefined,
+    tiered_price_slabs: safeJsonParse<Product['tiered_price_slabs']>(row.tiered_price_slabs, undefined),
+    badge: row.badge || undefined,
+    is_featured: Boolean(Number(row.is_featured)),
+    in_stock: row.in_stock === null || row.in_stock === undefined ? true : Boolean(Number(row.in_stock)),
+    sort_order: Number(row.sort_order) || 99,
+    rating: Number(row.rating) || 4.9,
+    review_count: Number(row.review_count) || 15,
+    created_at: row.created_at || undefined,
+  };
+}
+
+function buildProductUpsertStatement(product: Product) {
+  const now = new Date().toISOString();
+  return {
+    sql: `INSERT OR REPLACE INTO products (id, name, slug, category, description, ingredients, storage, brand, emoji, images, sizes, tiered_price_type, tiered_price_slabs, badge, is_featured, in_stock, sort_order, rating, review_count, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+    args: [
+      product.id,
+      product.name,
+      product.slug,
+      product.category,
+      product.description,
+      product.ingredients || '',
+      product.storage || '',
+      product.brand || 'Vishnu Home Products',
+      product.emoji || '🥣',
+      JSON.stringify(product.images || []),
+      JSON.stringify(product.sizes || []),
+      product.tiered_price_type || null,
+      product.tiered_price_slabs ? JSON.stringify(product.tiered_price_slabs) : null,
+      product.badge || null,
+      product.is_featured ? 1 : 0,
+      product.in_stock === false ? 0 : 1,
+      product.sort_order || 99,
+      product.rating || 4.9,
+      product.review_count || 15,
+      1,
+      product.created_at || now,
+      now,
+    ],
+  };
+}
+
 export async function getAllProducts(): Promise<Product[]> {
-  // 1. Try reading from Supabase if configured
+  const cachedAll = getCachedProducts('__all_catalog__');
+  if (cachedAll && cachedAll.length > 0) {
+    return cachedAll;
+  }
+
+  // 1. Try reading from Turso if configured (1 Billion free reads/month, never pauses)
+  if (isTursoConfigured()) {
+    try {
+      await ensureTursoSchema();
+      const rows = await executeTursoQuery(
+        'SELECT * FROM products ORDER BY sort_order ASC, created_at DESC;'
+      );
+      if (Array.isArray(rows) && rows.length > 0) {
+        const tursoProducts = rows.map(mapTursoProductRow);
+        persistProducts(tursoProducts);
+        setCachedProducts('__all_catalog__', tursoProducts);
+        return tursoProducts;
+      }
+
+      // First-time boot on empty Turso products table: seed catalog
+      const initialCatalog = loadPersistedProducts();
+      if (initialCatalog.length > 0) {
+        await executeTursoBatch(initialCatalog.map(buildProductUpsertStatement));
+        setCachedProducts('__all_catalog__', initialCatalog);
+        return initialCatalog;
+      }
+    } catch (tursoErr) {
+      console.warn('Turso products read note:', tursoErr);
+    }
+  }
+
+  // 2. Try reading from Supabase if configured
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (supabaseUrl && !supabaseUrl.includes('placeholder')) {
     try {
@@ -109,6 +211,7 @@ export async function getAllProducts(): Promise<Product[]> {
         }));
 
         persistProducts(dbProducts);
+        setCachedProducts('__all_catalog__', dbProducts);
         return dbProducts;
       }
     } catch (e) {
@@ -116,8 +219,10 @@ export async function getAllProducts(): Promise<Product[]> {
     }
   }
 
-  // 2. Return cached or seeded products
-  return loadPersistedProducts();
+  // 3. Return cached or seeded products
+  const fallback = loadPersistedProducts();
+  setCachedProducts('__all_catalog__', fallback);
+  return fallback;
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | undefined> {
@@ -163,6 +268,16 @@ export async function createProduct(productData: Partial<Product>): Promise<Prod
   const updatedList = [newProduct, ...products.filter(p => p.id !== id && p.slug !== slug)];
   persistProducts(updatedList);
 
+  if (isTursoConfigured()) {
+    try {
+      await ensureTursoSchema();
+      const stmt = buildProductUpsertStatement(newProduct);
+      await executeTursoQuery(stmt.sql, stmt.args);
+    } catch (tursoErr) {
+      console.warn('Turso create product note:', tursoErr);
+    }
+  }
+
   // Attempt to write to Supabase
   try {
     const supabase = createAdminClient();
@@ -199,6 +314,16 @@ export async function updateProduct(id: string, updates: Partial<Product>): Prom
   products[index] = updatedProduct;
   persistProducts([...products]);
 
+  if (isTursoConfigured()) {
+    try {
+      await ensureTursoSchema();
+      const stmt = buildProductUpsertStatement(updatedProduct);
+      await executeTursoQuery(stmt.sql, stmt.args);
+    } catch (tursoErr) {
+      console.warn('Turso update product note:', tursoErr);
+    }
+  }
+
   // Sync to Supabase
   try {
     const supabase = createAdminClient();
@@ -217,6 +342,15 @@ export async function deleteProduct(id: string): Promise<boolean> {
   const products = await getAllProducts();
   const filtered = products.filter(p => p.id !== id && p.slug !== id);
   persistProducts(filtered);
+
+  if (isTursoConfigured()) {
+    try {
+      await ensureTursoSchema();
+      await executeTursoQuery('DELETE FROM products WHERE id = ? OR slug = ?;', [id, id]);
+    } catch (tursoErr) {
+      console.warn('Turso delete product note:', tursoErr);
+    }
+  }
 
   try {
     const supabase = createAdminClient();
@@ -272,6 +406,15 @@ export async function bulkImportProducts(rawList: Array<Partial<Product>>): Prom
 
   const merged = Array.from(existingBySlug.values());
   persistProducts(merged);
+
+  if (isTursoConfigured() && merged.length > 0) {
+    try {
+      await ensureTursoSchema();
+      await executeTursoBatch(merged.map(buildProductUpsertStatement));
+    } catch (tursoErr) {
+      console.warn('Turso bulk import note:', tursoErr);
+    }
+  }
 
   return { importedCount: count, products: merged };
 }

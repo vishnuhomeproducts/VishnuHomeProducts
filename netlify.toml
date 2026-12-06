@@ -1,0 +1,18 @@
+# ==============================================================================
+# Netlify Free Tier Config — 100% NO Credit Card Required
+# ==============================================================================
+# Gives: 100 GB bandwidth/mo, zero cold-sleep, native Next.js 14 SSR + API routes
+# Setup: https://app.netlify.com -> Add new site -> Import from GitHub
+# ==============================================================================
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[[headers]]
+  for = "/api/products"
+  [headers.values]
+    Cache-Control = "public, s-maxage=3600, stale-while-revalidate=86400"
