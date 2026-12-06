@@ -7,7 +7,7 @@ import { SAMPLE_PRODUCTS } from '@/lib/data/sampleProducts';
 let cachedLiveProducts: Product[] | null = null;
 let lastFetchTimestamp = 0;
 let inflightPromise: Promise<Product[] | null> | null = null;
-const CLIENT_CACHE_TTL_MS = 60 * 1000; // 60 seconds client-side cache
+const CLIENT_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes client-side cache
 
 async function fetchProductsDeduped(force = false): Promise<Product[] | null> {
   const now = Date.now();
@@ -15,11 +15,13 @@ async function fetchProductsDeduped(force = false): Promise<Product[] | null> {
     return cachedLiveProducts;
   }
 
-  if (inflightPromise) {
+  if (inflightPromise && !force) {
     return inflightPromise;
   }
 
-  inflightPromise = fetch('/api/admin/products')
+  // Storefront uses CDN-cached /api/products (s-maxage=3600); forced refreshes bypass cache via /api/admin/products
+  const endpoint = force ? '/api/admin/products' : '/api/products';
+  inflightPromise = fetch(endpoint)
     .then(async (res) => {
       if (!res.ok) return null;
       const data = await res.json();
