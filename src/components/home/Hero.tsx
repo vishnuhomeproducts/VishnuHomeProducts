@@ -62,9 +62,9 @@ export const Hero: React.FC = () => {
 
               <Link
                 href="/combos"
-                className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-button bg-brandBg hover:bg-brandAccent-light border-2 border-brandRed text-brandRed font-bold text-sm shadow-md transition-all active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-button bg-transparent hover:bg-[#ef4444]/10 border-2 border-[#ef4444] text-[#ef4444] font-bold text-sm transition-all active:scale-[0.98]"
               >
-                <Gift className="w-4 h-4 text-brandRed shrink-0" />
+                <Gift className="w-4 h-4 text-[#ef4444] shrink-0" />
                 <span>Build Custom Combo (Save 15%)</span>
               </Link>
             </div>
@@ -125,7 +125,7 @@ export const Hero: React.FC = () => {
                   return (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-gradient-to-r from-[#fffaf5] to-white border border-brandBorder hover:border-brandRed/50 hover:shadow-md transition-all group min-h-[96px] sm:min-h-[88px]"
+                      className="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl bg-gradient-to-r from-[#fffaf5] to-white border border-brandBorder hover:border-brandRed/50 hover:shadow-md transition-all group h-[98px]"
                     >
                       <Link
                         href={`/product/${item.slug}`}
@@ -137,14 +137,14 @@ export const Hero: React.FC = () => {
                         <div className="min-w-0 flex-1 space-y-0.5">
                           <h4
                             title={item.name}
-                            className="text-xs sm:text-[13px] font-bold text-brandText group-hover:text-brandRed transition-colors leading-snug line-clamp-2 min-h-[34px] flex items-center"
+                            className="text-xs sm:text-[13px] font-bold text-brandText group-hover:text-brandRed transition-colors leading-snug line-clamp-2"
                           >
                             {item.name}
                           </h4>
                           <div className="text-[11px] text-brandText3 font-medium">
                             Jar of {sz.label}
                           </div>
-                          <div className="flex items-baseline gap-1.5 pt-0.5">
+                          <div className="flex items-baseline gap-1.5">
                             <strong className="text-brandRed font-price text-sm font-extrabold">
                               {formatINR(sz.price)}
                             </strong>
@@ -159,6 +159,8 @@ export const Hero: React.FC = () => {
 
                       <button
                         type="button"
+                        aria-label={`Add ${item.name} to cart`}
+                        title={`Add ${item.name}`}
                         onClick={() =>
                           addItem({
                             product_id: item.id,
@@ -171,10 +173,9 @@ export const Hero: React.FC = () => {
                             qty: 1,
                           })
                         }
-                        className="px-2.5 sm:px-3 py-2 rounded-xl bg-brandRed hover:bg-brandAccent-dark text-white font-bold text-[11px] sm:text-xs inline-flex items-center gap-1 shrink-0 shadow-sm transition-all active:scale-95"
+                        className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brandRed hover:bg-brandAccent-dark text-white font-bold inline-flex items-center justify-center shrink-0 shadow-sm transition-all active:scale-95"
                       >
-                        <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                        <span>Add</span>
+                        <Plus className="w-4 h-4 stroke-[2.5]" />
                       </button>
                     </div>
                   );

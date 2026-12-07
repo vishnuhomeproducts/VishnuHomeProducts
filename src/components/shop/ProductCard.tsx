@@ -2,12 +2,10 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Heart, Plus, Check, Star, Eye, X, ShoppingBag, ShieldCheck } from 'lucide-react';
+import { Heart, Plus, Check, Eye, X, ShoppingBag } from 'lucide-react';
 import { Product } from '@/types';
-import { Badge } from '@/components/ui/Badge';
 import {
   formatINR,
-  calculateDiscountPercent,
   getProductCulinaryProfile,
   calculateTieredUnitPrice,
 } from '@/lib/utils';
@@ -32,9 +30,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       ? product.sizes[selectedSizeIndex]
       : { label: 'Standard', price: 120, mrp: 145 };
 
-  const discountPercent = calculateDiscountPercent(currentSize.mrp, currentSize.price);
-  const isWishlisted = isInWishlist(product.id);
   const culinary = getProductCulinaryProfile(product);
+  const isWishlisted = isInWishlist(product.id);
 
   const { unitPrice: quickUnitPrice, savingsPerUnit } = calculateTieredUnitPrice(
     currentSize.price,
@@ -83,16 +80,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       <div className="h-full group relative bg-white border border-brandBorder rounded-card overflow-hidden hover:shadow-cardHover hover:border-brandRed/40 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between">
         {/* Top Image / Media Area */}
         <div className="relative aspect-square w-full bg-gradient-to-br from-[#fff7f5] via-[#fff2ee] to-[#fde8e4] flex items-center justify-center overflow-hidden border-b border-brandBorder/50">
-          {/* Badges */}
-          <div className="absolute top-3 left-3 z-10 flex flex-col gap-1">
-            {product.badge && <Badge type={product.badge} />}
-            {discountPercent > 0 && (
-              <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white shadow-xs">
-                {discountPercent}% OFF
-              </span>
-            )}
-          </div>
-
           {/* Wishlist + Quick View Action Buttons */}
           <div className="absolute top-3 right-3 z-10 flex flex-col gap-1.5">
             <button
@@ -124,14 +111,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             </button>
           </div>
 
-          {/* Rating & Spice-O-Meter Pills */}
-          <div className="absolute bottom-2 left-2 right-2 sm:bottom-2.5 sm:left-3 sm:right-3 z-10 flex items-center justify-between gap-1">
-            <div className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-sm border border-brandBorder text-[9px] sm:text-[10px] font-bold text-brandText shadow-xs shrink-0">
-              <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-amber-400 text-amber-400" />
-              <span>{product.rating || '4.9'}</span>
-            </div>
-            <div className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-sm border border-brandBorder text-[8px] sm:text-[9px] font-bold text-brandText2 shadow-xs truncate max-w-[68%]">
-              <span className="truncate">
+          {/* Spice-O-Meter Pill */}
+          <div className="absolute bottom-2 left-2 right-2 sm:bottom-2.5 sm:left-3 sm:right-3 z-10 flex items-center justify-end">
+            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-sm border border-brandBorder text-[9px] font-bold text-brandText2 shadow-xs">
+              <span>
                 {culinary.chilies > 0 ? '🌶️'.repeat(culinary.chilies) : '🌿'} {culinary.spiceLabel}
               </span>
             </div>
@@ -151,25 +134,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         {/* Product Content Body */}
         <div className="p-2.5 sm:p-4 flex flex-col flex-1 justify-between">
           <div>
-            {/* Category & Dietary Tag */}
-            <div className="flex items-center justify-between gap-1 mb-1">
+            {/* Category & FSSAI Veg / Non-Veg Dot Indicator */}
+            <div className="flex items-center justify-between gap-2 mb-1">
               <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-brandRed/80 truncate">
                 {product.category || product.brand}
               </div>
               <span
-                className={`text-[8px] sm:text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
-                  culinary.dietary === '100% Veg'
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                    : culinary.dietary === 'Coastal Seafood'
-                    ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                    : 'bg-purple-50 text-purple-700 border border-purple-200'
+                title={culinary.dietary === 'Coastal Seafood' ? 'Non-Veg' : 'Pure Veg'}
+                aria-label={culinary.dietary === 'Coastal Seafood' ? 'Non-Veg' : 'Pure Veg'}
+                className={`w-3.5 h-3.5 rounded-[3px] border flex items-center justify-center shrink-0 ${
+                  culinary.dietary === 'Coastal Seafood'
+                    ? 'border-brandRed'
+                    : 'border-brandGreen'
                 }`}
               >
-                {culinary.dietary === '100% Veg'
-                  ? '● Veg'
-                  : culinary.dietary === 'Coastal Seafood'
-                  ? '🐟 Dry Fish'
-                  : '🌿 Herbal'}
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    culinary.dietary === 'Coastal Seafood' ? 'bg-brandRed' : 'bg-brandGreen'
+                  }`}
+                />
               </span>
             </div>
 
@@ -223,9 +206,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                   </span>
                 )}
               </div>
-              <span className="text-[9px] sm:text-[10px] text-brandGreen font-semibold block">
-                ✓ Fresh Kitchen Batch
-              </span>
             </div>
 
             {/* Add to Cart Button */}
