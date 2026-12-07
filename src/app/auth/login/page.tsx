@@ -105,8 +105,8 @@ export default function LoginPage() {
   return (
     <div className="py-5 sm:py-12 bg-brandBg min-h-screen flex items-start lg:items-center justify-center px-3 sm:px-4">
       <div className="w-full max-w-4xl bg-white rounded-2xl sm:rounded-3xl border border-brandBorder shadow-xl sm:shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        {/* Left Heritage Showcase Panel (5 cols on desktop; compact summary below form on mobile) */}
-        <div className="order-2 lg:order-1 lg:col-span-5 bg-gradient-to-br from-[#190d0c] via-[#331113] to-[#591318] text-white p-5 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+        {/* Left Heritage Showcase Panel (5 cols) */}
+        <div className="lg:col-span-5 bg-gradient-to-br from-[#190d0c] via-[#331113] to-[#591318] text-white p-5 sm:p-8 flex flex-col justify-between relative overflow-hidden">
           <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-brandRed/30 blur-3xl pointer-events-none" />
 
           <div className="space-y-4 sm:space-y-6 relative z-10">
@@ -154,8 +154,8 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Right Sign-In Form Panel (7 cols; shown FIRST on mobile phones) */}
-        <div className="order-1 lg:order-2 lg:col-span-7 p-5 sm:p-8 lg:p-10 space-y-4 sm:space-y-5">
+        {/* Right Sign-In Form Panel (7 cols) */}
+        <div className="lg:col-span-7 p-5 sm:p-8 lg:p-10 space-y-4 sm:space-y-5">
           <div>
             <h1 className="font-display text-2xl font-bold text-brandText">
               Welcome Back
