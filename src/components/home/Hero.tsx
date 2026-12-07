@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Sparkles, Gift, Plus, ShieldCheck, Flame, Award } from 'lucide-react';
-import { formatINR, calculateDiscountPercent } from '@/lib/utils';
+import { formatINR } from '@/lib/utils';
 import { useProducts } from '@/hooks/useProducts';
 import { useCart } from '@/hooks/useCart';
 
@@ -122,37 +122,35 @@ export const Hero: React.FC = () => {
               <div className="space-y-2.5">
                 {previewItems.map((item) => {
                   const sz = item.sizes?.[0] || { label: '300g', price: 120, mrp: 145 };
-                  const disc = calculateDiscountPercent(sz.mrp, sz.price);
                   return (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-2xl bg-gradient-to-r from-[#fffaf5] to-white border border-brandBorder hover:border-brandRed/50 hover:shadow-md transition-all group"
+                      className="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-gradient-to-r from-[#fffaf5] to-white border border-brandBorder hover:border-brandRed/50 hover:shadow-md transition-all group min-h-[96px] sm:min-h-[88px]"
                     >
                       <Link
                         href={`/product/${item.slug}`}
-                        className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1"
+                        className="flex items-center gap-3 min-w-0 flex-1"
                       >
-                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-[#fff0ed] to-[#fde2de] border border-red-200/60 flex items-center justify-center text-xl sm:text-2xl group-hover:scale-110 transition-transform shrink-0 shadow-xs">
+                        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-[#fff0ed] to-[#fde2de] border border-red-200/60 flex items-center justify-center text-xl sm:text-2xl group-hover:scale-110 transition-transform shrink-0 shadow-xs">
                           {item.emoji || '🫙'}
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <h4 className="text-xs sm:text-[13px] font-bold text-brandText group-hover:text-brandRed transition-colors leading-snug">
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <h4
+                            title={item.name}
+                            className="text-xs sm:text-[13px] font-bold text-brandText group-hover:text-brandRed transition-colors leading-snug line-clamp-2 min-h-[34px] flex items-center"
+                          >
                             {item.name}
                           </h4>
-                          <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-brandText2 font-medium">
-                            <span>{sz.label}</span>
-                            <span>•</span>
-                            <strong className="text-brandRed font-price text-xs">
+                          <div className="text-[11px] text-brandText3 font-medium">
+                            Jar of {sz.label}
+                          </div>
+                          <div className="flex items-baseline gap-1.5 pt-0.5">
+                            <strong className="text-brandRed font-price text-sm font-extrabold">
                               {formatINR(sz.price)}
                             </strong>
                             {sz.mrp > sz.price && (
-                              <span className="text-[10px] text-brandText3 line-through font-price">
+                              <span className="text-[11px] text-brandText3 line-through font-price">
                                 {formatINR(sz.mrp)}
-                              </span>
-                            )}
-                            {disc > 0 && (
-                              <span className="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-red-50 text-brandRed border border-red-200 shrink-0">
-                                {disc}% OFF
                               </span>
                             )}
                           </div>
@@ -173,7 +171,7 @@ export const Hero: React.FC = () => {
                             qty: 1,
                           })
                         }
-                        className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-brandRed hover:bg-brandAccent-dark text-white font-bold text-[11px] sm:text-xs inline-flex items-center gap-1 shrink-0 shadow-sm transition-all active:scale-95"
+                        className="px-2.5 sm:px-3 py-2 rounded-xl bg-brandRed hover:bg-brandAccent-dark text-white font-bold text-[11px] sm:text-xs inline-flex items-center gap-1 shrink-0 shadow-sm transition-all active:scale-95"
                       >
                         <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>Add</span>

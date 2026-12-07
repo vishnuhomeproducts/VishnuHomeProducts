@@ -80,7 +80,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   return (
     <>
-      <div className="group relative bg-white border border-brandBorder rounded-card overflow-hidden hover:shadow-cardHover hover:border-brandRed/40 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between">
+      <div className="h-full group relative bg-white border border-brandBorder rounded-card overflow-hidden hover:shadow-cardHover hover:border-brandRed/40 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between">
         {/* Top Image / Media Area */}
         <div className="relative aspect-square w-full bg-gradient-to-br from-[#fff7f5] via-[#fff2ee] to-[#fde8e4] flex items-center justify-center overflow-hidden border-b border-brandBorder/50">
           {/* Badges */}
@@ -125,13 +125,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </div>
 
           {/* Rating & Spice-O-Meter Pills */}
-          <div className="absolute bottom-2.5 left-3 right-3 z-10 flex items-center justify-between gap-1">
-            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-sm border border-brandBorder text-[10px] font-bold text-brandText shadow-xs">
-              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+          <div className="absolute bottom-2 left-2 right-2 sm:bottom-2.5 sm:left-3 sm:right-3 z-10 flex items-center justify-between gap-1">
+            <div className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-sm border border-brandBorder text-[9px] sm:text-[10px] font-bold text-brandText shadow-xs shrink-0">
+              <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-amber-400 text-amber-400" />
               <span>{product.rating || '4.9'}</span>
             </div>
-            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-sm border border-brandBorder text-[9px] font-bold text-brandText2 shadow-xs">
-              <span>
+            <div className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-sm border border-brandBorder text-[8px] sm:text-[9px] font-bold text-brandText2 shadow-xs truncate max-w-[68%]">
+              <span className="truncate">
                 {culinary.chilies > 0 ? '🌶️'.repeat(culinary.chilies) : '🌿'} {culinary.spiceLabel}
               </span>
             </div>
@@ -149,15 +149,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         </div>
 
         {/* Product Content Body */}
-        <div className="p-4 flex flex-col flex-1 justify-between">
+        <div className="p-2.5 sm:p-4 flex flex-col flex-1 justify-between">
           <div>
             {/* Category & Dietary Tag */}
             <div className="flex items-center justify-between gap-1 mb-1">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-brandRed/80 truncate">
+              <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-brandRed/80 truncate">
                 {product.category || product.brand}
               </div>
               <span
-                className={`text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
+                className={`text-[8px] sm:text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
                   culinary.dietary === '100% Veg'
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                     : culinary.dietary === 'Coastal Seafood'
@@ -173,24 +173,27 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               </span>
             </div>
 
-            {/* Product Name */}
+            {/* Product Name — fixed 2-line height for uniform card alignment */}
             <Link href={`/product/${product.slug}`}>
-              <h3 className="font-bold text-sm text-brandText group-hover:text-brandRed transition-colors line-clamp-1 mb-2">
+              <h3
+                title={product.name}
+                className="font-bold text-xs sm:text-sm text-brandText group-hover:text-brandRed transition-colors line-clamp-2 min-h-[2.25rem] sm:min-h-[2.5rem] mb-2 leading-snug"
+              >
                 {product.name}
               </h3>
             </Link>
 
-            {/* Size Pills / Selection if multiple */}
-            {product.sizes && product.sizes.length > 1 ? (
-              <div className="flex flex-wrap gap-1.5 mb-3">
-                {product.sizes.map((s, idx) => (
+            {/* Size Pills / Selection — fixed min-height for uniform card sizes */}
+            <div className="min-h-[42px] sm:min-h-[28px] mb-2 sm:mb-3 flex flex-wrap items-start content-start gap-1 sm:gap-1.5">
+              {product.sizes && product.sizes.length > 1 ? (
+                product.sizes.map((s, idx) => (
                   <button
                     key={s.label}
                     onClick={(e) => {
                       e.preventDefault();
                       setSelectedSizeIndex(idx);
                     }}
-                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-md border transition-all ${
+                    className={`text-[9px] sm:text-[10px] font-bold px-2 sm:px-2.5 py-0.5 rounded-md border transition-all ${
                       selectedSizeIndex === idx
                         ? 'bg-brandRed text-white border-brandRed shadow-xs'
                         : 'bg-brandBg text-brandText2 border-brandBorder hover:border-brandRed/50'
@@ -198,29 +201,29 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                   >
                     {s.label}
                   </button>
-                ))}
-              </div>
-            ) : (
-              <div className="text-[11px] text-brandText3 mb-3 font-medium">
-                Jar Size: <strong className="text-brandText2">{currentSize.label}</strong>
-              </div>
-            )}
+                ))
+              ) : (
+                <div className="text-[10px] sm:text-[11px] text-brandText3 font-medium py-0.5">
+                  Jar Size: <strong className="text-brandText2">{currentSize.label}</strong>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Footer: Price & Add Button */}
-          <div className="pt-2.5 border-t border-brandBorder/70 flex items-center justify-between gap-2">
+          <div className="pt-2 sm:pt-2.5 border-t border-brandBorder/70 flex flex-col min-[420px]:flex-row min-[420px]:items-center justify-between gap-2">
             <div>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-base font-extrabold text-brandText font-price">
+                <span className="text-sm sm:text-base font-extrabold text-brandText font-price">
                   {formatINR(currentSize.price)}
                 </span>
                 {currentSize.mrp > currentSize.price && (
-                  <span className="text-xs text-brandText3 line-through font-price">
+                  <span className="text-[11px] sm:text-xs text-brandText3 line-through font-price">
                     {formatINR(currentSize.mrp)}
                   </span>
                 )}
               </div>
-              <span className="text-[10px] text-brandGreen font-semibold block">
+              <span className="text-[9px] sm:text-[10px] text-brandGreen font-semibold block">
                 ✓ Fresh Kitchen Batch
               </span>
             </div>
@@ -228,7 +231,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             {/* Add to Cart Button */}
             <button
               onClick={(e) => handleAddToCart(e, 1)}
-              className={`text-xs font-bold px-3.5 py-2 rounded-button border transition-all duration-200 flex items-center gap-1 shrink-0 ${
+              className={`w-full min-[420px]:w-auto text-[11px] sm:text-xs font-bold px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-button border transition-all duration-200 flex items-center justify-center gap-1 shrink-0 ${
                 isAddedRecently
                   ? 'bg-brandGreen text-white border-brandGreen shadow-sm'
                   : 'bg-brandRed hover:bg-brandAccent-dark text-white border-brandRed shadow-sm active:scale-95'
