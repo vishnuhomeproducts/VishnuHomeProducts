@@ -12,17 +12,13 @@ import { useAuth } from '@/hooks/useAuth';
 import { AddressForm } from '@/components/checkout/AddressForm';
 import { RazorpayButton } from '@/components/checkout/RazorpayButton';
 import { formatINR } from '@/lib/utils';
+import { calculateDeliveryFee } from '@/lib/delivery';
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, getSubtotal, getDeliveryFee, getDiscount, getTotal, coupon } = useCart();
+  const { items, getSubtotal, getDeliveryFee, getDiscount, coupon } = useCart();
   const { user } = useAuth();
   const [mounted, setMounted] = useState(false);
-
-  const subtotal = getSubtotal();
-  const deliveryFee = getDeliveryFee();
-  const discount = getDiscount();
-  const total = getTotal();
 
   const form = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
@@ -32,14 +28,22 @@ export default function CheckoutPage() {
       phone: '',
       line1: '',
       line2: '',
-      city: 'Mangaluru',
+      city: '',
       state: 'Karnataka',
-      pincode: '575002',
+      pincode: '',
       paymentMethod: 'razorpay',
       saveAddress: true,
     },
     mode: 'onBlur',
   });
+
+  const watchedPincode = (form.watch('pincode') || '').trim();
+  const subtotal = getSubtotal();
+  const deliveryFee = /^\d{6}$/.test(watchedPincode)
+    ? calculateDeliveryFee(watchedPincode, subtotal).fee
+    : getDeliveryFee();
+  const discount = getDiscount();
+  const total = Math.max(0, subtotal + deliveryFee - discount);
 
   useEffect(() => {
     setMounted(true);
@@ -206,6 +210,7 @@ export default function CheckoutPage() {
                   formData={form.watch()}
                   isValid={form.formState.isValid}
                   onValidate={handleValidateForm}
+                  deliveryFeeOverride={deliveryFee}
                 />
               </div>
 

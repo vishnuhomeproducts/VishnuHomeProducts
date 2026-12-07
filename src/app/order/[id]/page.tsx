@@ -36,10 +36,18 @@ export default function OrderConfirmationPage() {
 
     const loadOrder = async () => {
       try {
-        const orders = JSON.parse(localStorage.getItem('vishnu-orders') || '[]');
-        const found = orders.find((o: any) => o.id === orderId);
-        if (found) {
-          setOrder(found);
+        const activeRaw = localStorage.getItem('vishnu-active-user');
+        if (activeRaw) {
+          const activeUser = JSON.parse(activeRaw);
+          if (activeUser?.email) {
+            const scoped = JSON.parse(
+              localStorage.getItem(`vishnu_orders_${activeUser.email.toLowerCase()}`) || '[]'
+            );
+            const found = scoped.find((o: any) => o.id === orderId);
+            if (found) {
+              setOrder(found);
+            }
+          }
         }
 
         const res = await fetch(`/api/orders/${orderId}`);

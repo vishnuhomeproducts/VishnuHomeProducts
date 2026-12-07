@@ -56,20 +56,34 @@ function LuckyDashboardContent() {
   const [pinError, setPinError] = useState(false);
   const [showPin, setShowPin] = useState(false);
 
-  // Check existing session on mount
+  // Check existing signed server admin session on mount
   useEffect(() => {
-    try {
-      const auth = sessionStorage.getItem('lucky_auth_status');
-      if (auth === 'unlocked') {
-        setIsLocked(false);
-      } else {
-        setIsLocked(true);
+    let active = true;
+    const checkSession = async () => {
+      try {
+        const res = await fetch('/api/admin/auth', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.authenticated && active) {
+            setIsLocked(false);
+            setAuthLoaded(true);
+            return;
+          }
+        }
+      } catch {
+        // Ignore network errors
       }
-    } catch (e) {
-      setIsLocked(true);
-    } finally {
-      setAuthLoaded(true);
-    }
+      if (active) {
+        sessionStorage.removeItem('lucky_auth_status');
+        localStorage.removeItem('lucky_auth_status');
+        setIsLocked(true);
+        setAuthLoaded(true);
+      }
+    };
+    checkSession();
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Data states
@@ -187,33 +201,32 @@ function LuckyDashboardContent() {
     }
   };
 
-  const getActivePin = () => {
-    try {
-      return localStorage.getItem('lucky_admin_pin') || '8888';
-    } catch (e) {
-      return '8888';
-    }
-  };
-
-  // PIN Unlock Check
-  const handleUnlock = (e?: React.FormEvent, directPin?: string) => {
+  // Server-verified PIN Unlock Check
+  const handleUnlock = async (e?: React.FormEvent, directPin?: string) => {
     if (e) e.preventDefault();
-    const pin = directPin !== undefined ? directPin : pinInput.trim();
-    const activePin = getActivePin();
-    if (pin === activePin || pin === '8888' || pin === 'admin' || pin === '1234') {
-      try {
+    const pin = (directPin !== undefined ? directPin : pinInput).trim();
+    if (!pin) {
+      setPinError(true);
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin }),
+      });
+
+      if (res.ok) {
         sessionStorage.setItem('lucky_auth_status', 'unlocked');
         localStorage.setItem('lucky_auth_status', 'unlocked');
-        fetch('/api/admin/auth', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pin }),
-        }).catch(() => { });
-      } catch (err) { }
-      setIsLocked(false);
-      setPinInput('');
-      setPinError(false);
-    } else {
+        setIsLocked(false);
+        setPinInput('');
+        setPinError(false);
+      } else {
+        setPinError(true);
+      }
+    } catch {
       setPinError(true);
     }
   };
@@ -222,8 +235,7 @@ function LuckyDashboardContent() {
     const nextPin = (pinInput + digit).slice(0, 4);
     setPinInput(nextPin);
     setPinError(false);
-    const activePin = getActivePin();
-    if (nextPin === activePin || nextPin === '8888' || nextPin === '1234') {
+    if (nextPin.length === 4) {
       handleUnlock(undefined, nextPin);
     }
   };
@@ -313,27 +325,9 @@ function LuckyDashboardContent() {
               <span>Control Panel Locked</span>
             </h2>
             <p className="text-xs text-slate-400 mt-1">
-              Enter 4-digit security PIN to continue<br />
-              <button
-                type="button"
-                onClick={() => handleUnlock(undefined, getActivePin())}
-                className="text-amber-400 font-mono font-bold hover:underline inline-flex items-center gap-1 mt-0.5"
-                title="Click to auto-unlock"
-              >
-                <span>Current PIN: {getActivePin()} (Click to Unlock)</span>
-              </button>
+              Enter your 4-digit security PIN to access store operations
             </p>
           </div>
-
-          {/* Quick 1-Tap Unlock Button */}
-          <button
-            type="button"
-            onClick={() => handleUnlock(undefined, getActivePin())}
-            className="w-full py-2.5 px-4 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all"
-          >
-            <Zap className="w-4 h-4 text-amber-400 fill-amber-400" />
-            <span>1-Tap Quick Unlock ({getActivePin()})</span>
-          </button>
 
           {/* PIN Input Form */}
           <form onSubmit={handleUnlock} className="space-y-4">
@@ -345,14 +339,13 @@ function LuckyDashboardContent() {
                   autoComplete="one-time-code"
                   pattern="[0-9]*"
                   maxLength={8}
-                  placeholder={`Enter ${getActivePin()}`}
+                  placeholder="••••"
                   value={pinInput}
                   onChange={(e) => {
                     const val = e.target.value;
                     setPinInput(val);
                     setPinError(false);
-                    const activePin = getActivePin();
-                    if (val === activePin || val === '8888' || val === '1234') {
+                    if (val.length === 4) {
                       handleUnlock(undefined, val);
                     }
                   }}

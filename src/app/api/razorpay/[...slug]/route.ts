@@ -164,7 +164,13 @@ export async function POST(
 
       const keySecret = getRazorpaySecret();
 
-      if (keySecret && !keySecret.startsWith('razorpay_secret') && razorpay_signature) {
+      if (keySecret && !keySecret.startsWith('razorpay_secret')) {
+        if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+          return NextResponse.json(
+            { error: 'Missing required payment verification fields' },
+            { status: 400 }
+          );
+        }
         const body = razorpay_order_id + '|' + razorpay_payment_id;
         const expectedSignature = crypto
           .createHmac('sha256', keySecret)

@@ -1,14 +1,25 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { UseFormReturn } from 'react-hook-form';
 import { CheckoutFormData } from '@/lib/schemas/checkout';
 import { Input } from '@/components/ui/Input';
-import { Truck, MapPin, CreditCard, Banknote } from 'lucide-react';
+import { Truck, MapPin, CreditCard, Banknote, CheckCircle2 } from 'lucide-react';
 import { useCart } from '@/hooks/useCart';
+import { useAuth } from '@/hooks/useAuth';
+import { calculateDeliveryFee } from '@/lib/delivery';
 
 interface AddressFormProps {
   form: UseFormReturn<CheckoutFormData>;
+}
+
+interface SavedAddressEntry {
+  id: string;
+  title?: string;
+  name: string;
+  phone: string;
+  address: string;
+  isDefault?: boolean;
 }
 
 export const AddressForm: React.FC<AddressFormProps> = ({ form }) => {
@@ -19,67 +30,76 @@ export const AddressForm: React.FC<AddressFormProps> = ({ form }) => {
     setValue,
   } = form;
 
-  const { codEnabled } = useCart();
+  const { codEnabled, getSubtotal } = useCart();
+  const { user } = useAuth();
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddressEntry[]>([]);
   const selectedPaymentMethod = watch('paymentMethod');
+  const watchedPincode = watch('pincode') || '';
   const isGift = watch('isGift');
 
-  const quickAddresses = [
-    {
-      label: '🏠 Home (Mangaluru)',
-      name: 'Pooja Hegde',
-      phone: '9845012345',
-      email: 'pooja@example.com',
-      line1: 'Flat 302, Sagar View Apts, Kadri Temple Road',
-      line2: 'Near Kadri Park',
-      city: 'Mangaluru',
-      state: 'Karnataka',
-      pincode: '575002',
-    },
-    {
-      label: '🏢 Bangalore Dispatch Hub',
-      name: 'Vishnu Home Products',
-      phone: '8310229876',
-      email: 'vishnuhomeproduct@gmail.com',
-      line1: '347, 8th Main Road, Phase 2 Gokula Stage 1',
-      line2: 'Bangalore',
-      city: 'Bangalore',
-      state: 'Karnataka',
-      pincode: '560054',
-    },
-  ];
+  useEffect(() => {
+    if (!codEnabled && selectedPaymentMethod === 'cod') {
+      setValue('paymentMethod', 'razorpay');
+    }
+  }, [codEnabled, selectedPaymentMethod, setValue]);
 
-  const handleSelectQuickAddress = (addr: typeof quickAddresses[0]) => {
-    setValue('name', addr.name, { shouldValidate: true });
-    setValue('phone', addr.phone, { shouldValidate: true });
-    setValue('email', addr.email, { shouldValidate: true });
-    setValue('line1', addr.line1, { shouldValidate: true });
-    setValue('line2', addr.line2, { shouldValidate: true });
-    setValue('city', addr.city, { shouldValidate: true });
-    setValue('state', addr.state, { shouldValidate: true });
-    setValue('pincode', addr.pincode, { shouldValidate: true });
+  useEffect(() => {
+    if (!user?.email) {
+      setSavedAddresses([]);
+      return;
+    }
+    try {
+      const addrKey = `vishnu_addresses_${user.email.toLowerCase()}`;
+      const stored = JSON.parse(localStorage.getItem(addrKey) || '[]');
+      setSavedAddresses(Array.isArray(stored) ? stored : []);
+    } catch {
+      setSavedAddresses([]);
+    }
+  }, [user?.email]);
+
+  const handleSelectSavedAddress = (addr: SavedAddressEntry) => {
+    setValue('name', addr.name || user?.name || '', { shouldValidate: true });
+    setValue('phone', addr.phone || '', { shouldValidate: true });
+    if (user?.email) {
+      setValue('email', user.email, { shouldValidate: true });
+    }
+    // Extract pincode if embedded at the end of formatted address string
+    const pinMatch = addr.address.match(/(\d{6})\s*$/);
+    if (pinMatch) {
+      setValue('pincode', pinMatch[1], { shouldValidate: true });
+    }
+    setValue('line1', addr.address, { shouldValidate: true });
   };
+
+  const subtotal = getSubtotal();
+  const cleanPin = watchedPincode.trim();
+  const deliveryEstimate = /^\d{6}$/.test(cleanPin)
+    ? calculateDeliveryFee(cleanPin, subtotal)
+    : null;
 
   return (
     <div className="space-y-8">
-      {/* Saved Address 1-Tap Selector */}
-      <div className="bg-amber-50/70 p-4 rounded-card border border-amber-200/80 space-y-2.5">
-        <div className="text-xs font-bold text-brandText flex items-center justify-between">
-          <span>⚡ 1-Tap Saved Address Fill</span>
-          <span className="text-[10px] text-brandAccent font-semibold">Express Checkout</span>
+      {/* User's Own Saved Address 1-Tap Selector (Zero dummy/hardcoded data) */}
+      {savedAddresses.length > 0 && (
+        <div className="bg-amber-50/70 p-4 rounded-card border border-amber-200/80 space-y-2.5">
+          <div className="text-xs font-bold text-brandText flex items-center justify-between">
+            <span>⚡ 1-Tap Saved Address Fill</span>
+            <span className="text-[10px] text-brandAccent font-semibold">Express Checkout</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {savedAddresses.map((addr) => (
+              <button
+                key={addr.id}
+                type="button"
+                onClick={() => handleSelectSavedAddress(addr)}
+                className="px-3 py-1.5 rounded-lg bg-white hover:bg-brandAccent hover:text-white text-brandText border border-brandBorder text-xs font-semibold transition-colors shadow-2xs"
+              >
+                {addr.title || 'Saved'} · {addr.name}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {quickAddresses.map((addr, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => handleSelectQuickAddress(addr)}
-              className="px-3 py-1.5 rounded-lg bg-white hover:bg-brandAccent hover:text-white text-brandText border border-brandBorder text-xs font-semibold transition-colors shadow-2xs"
-            >
-              {addr.label} ({addr.pincode})
-            </button>
-          ))}
-        </div>
-      </div>
+      )}
       
       {/* Section 1: Contact Information */}
       <div className="bg-white p-6 rounded-card border border-brandBorder shadow-sm space-y-4">
@@ -170,7 +190,7 @@ export const AddressForm: React.FC<AddressFormProps> = ({ form }) => {
             <div>
               <Input
                 label="PIN Code (6 digits)"
-                placeholder="e.g. 575002"
+                placeholder="e.g. 560054"
                 maxLength={6}
                 required
                 {...register('pincode')}
@@ -178,6 +198,26 @@ export const AddressForm: React.FC<AddressFormProps> = ({ form }) => {
               />
             </div>
           </div>
+
+          {deliveryEstimate && (
+            <div className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>
+                  {deliveryEstimate.deliveryType === 'BENGALURU_LOCAL'
+                    ? 'Bengaluru Local Express · Est. 24 Hours'
+                    : deliveryEstimate.deliveryType === 'MANGALURU_REGIONAL'
+                    ? 'Coastal / Mangaluru Regional · Est. 1–2 Days'
+                    : deliveryEstimate.deliveryType.startsWith('Free Shipping')
+                    ? 'Eligible for Free Pan-India Delivery'
+                    : 'Pan-India Surface Courier (Delhivery) · Est. 3–5 Days'}
+                </span>
+              </div>
+              <span className="font-bold shrink-0">
+                {deliveryEstimate.fee === 0 ? 'FREE' : `₹${deliveryEstimate.fee}`}
+              </span>
+            </div>
+          )}
 
           {/* Festive Gift Note & Custom Greeting Card Toggle */}
           <div className="pt-2 border-t border-brandBorder space-y-2.5">
@@ -241,8 +281,8 @@ export const AddressForm: React.FC<AddressFormProps> = ({ form }) => {
             </div>
           </label>
 
-          {/* Cash on Delivery (Controlled by Admin StoreSettingsView) */}
-          {codEnabled !== false ? (
+          {/* Cash on Delivery (Disabled by default until enabled) */}
+          {codEnabled ? (
             <label
               className={`flex items-start gap-3 p-4 rounded-card border cursor-pointer transition-all ${
                 selectedPaymentMethod === 'cod'
@@ -267,9 +307,19 @@ export const AddressForm: React.FC<AddressFormProps> = ({ form }) => {
               </div>
             </label>
           ) : (
-            <div className="p-4 rounded-card border border-brandBorder bg-brandBg text-xs text-brandText3 flex items-center gap-2">
-              <Banknote className="w-4 h-4 text-brandText3 shrink-0" />
-              <span>Cash on Delivery is currently paused. Please use Online Payment (UPI / Cards).</span>
+            <div className="p-4 rounded-card border border-brandBorder bg-brandBg/80 text-xs text-brandText2 flex items-start gap-2.5 opacity-90">
+              <Banknote className="w-4 h-4 text-brandText3 shrink-0 mt-0.5" />
+              <div>
+                <div className="flex items-center gap-1.5 font-bold text-brandText">
+                  <span>Cash on Delivery (COD)</span>
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                    Not Yet Started
+                  </span>
+                </div>
+                <p className="text-[11px] text-brandText3 mt-1 leading-relaxed">
+                  Cash on Delivery is not yet started for online orders. Please pay securely via Prepaid UPI (GPay, PhonePe, Paytm), Cards, or NetBanking powered by Razorpay.
+                </p>
+              </div>
             </div>
           )}
         </div>

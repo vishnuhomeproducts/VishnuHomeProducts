@@ -31,11 +31,27 @@ import {
   requestDelhiveryPickup,
 } from '@/lib/delhivery';
 import { isCloudinaryConfigured, uploadImageToCloudinary } from '@/lib/cloudinary';
+import {
+  ADMIN_COOKIE_NAME,
+  signSessionToken,
+  verifyAdminSession,
+} from '@/lib/authSession';
 import fs from 'fs';
 import nodePath from 'path';
 
 export async function GET(req: Request, { params }: { params: { slug: string[] } }) {
   const path = (params.slug || []).join('/');
+
+  if (path === 'auth') {
+    return NextResponse.json(
+      { authenticated: Boolean(verifyAdminSession(req)) },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  if (!verifyAdminSession(req)) {
+    return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
+  }
 
   // 1. Orders
   if (path === 'orders') {
@@ -211,11 +227,21 @@ export async function POST(req: Request, { params }: { params: { slug: string[] 
     try {
       const { pin } = await req.json();
       const expectedPin = process.env.ADMIN_PIN || '8888';
-      if (pin === expectedPin || pin === '8888' || pin === '1234' || pin === 'admin') {
+      if (pin === expectedPin) {
+        const token = signSessionToken(
+          {
+            id: 'admin',
+            email: 'admin@vishnuhomeproducts.in',
+            name: 'Store Admin',
+            role: 'admin',
+          },
+          60 * 60 * 12
+        );
         const res = NextResponse.json({ authenticated: true });
-        res.cookies.set('vh_admin_session', 'authenticated', {
+        res.cookies.set(ADMIN_COOKIE_NAME, token, {
           httpOnly: true,
           sameSite: 'lax',
+          secure: process.env.NODE_ENV === 'production',
           path: '/',
           maxAge: 60 * 60 * 12,
         });
@@ -225,6 +251,11 @@ export async function POST(req: Request, { params }: { params: { slug: string[] 
     } catch {
       return NextResponse.json({ error: 'Authentication failed' }, { status: 500 });
     }
+  }
+
+  // Public storefront syncs live abandoned carts; all other Admin POST routes require admin auth
+  if (path !== 'carts' && !verifyAdminSession(req)) {
+    return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
   }
 
   // 2. Shipping operations (book / pickup)
@@ -451,6 +482,9 @@ export async function POST(req: Request, { params }: { params: { slug: string[] 
 }
 
 export async function PATCH(req: Request, { params }: { params: { slug: string[] } }) {
+  if (!verifyAdminSession(req)) {
+    return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
+  }
   const path = (params.slug || []).join('/');
 
   if (path === 'orders') {
@@ -487,6 +521,9 @@ export async function PATCH(req: Request, { params }: { params: { slug: string[]
 }
 
 export async function PUT(req: Request, { params }: { params: { slug: string[] } }) {
+  if (!verifyAdminSession(req)) {
+    return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
+  }
   const path = (params.slug || []).join('/');
 
   if (path === 'products') {
@@ -514,8 +551,12 @@ export async function DELETE(req: Request, { params }: { params: { slug: string[
 
   if (path === 'auth') {
     const res = NextResponse.json({ authenticated: false });
-    res.cookies.delete('vh_admin_session');
+    res.cookies.delete(ADMIN_COOKIE_NAME);
     return res;
+  }
+
+  if (!verifyAdminSession(req)) {
+    return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
   }
 
   if (path === 'orders') {

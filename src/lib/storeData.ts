@@ -70,7 +70,7 @@ const DEFAULT_SETTINGS: StoreConfig = {
   gstin: '29AAAAA0000A1Z5',
   freeShippingThreshold: 499,
   standardDeliveryFee: 50,
-  codEnabled: true,
+  codEnabled: false,
   announcementText: 'Free shipping on orders above ₹499',
   promoCode: 'VISHNU10',
   promoSubtext: 'for 10% off your order',

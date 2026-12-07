@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Sparkles, ShieldCheck, Truck, Gift, Zap, X } from 'lucide-react';
+import { ArrowRight, Sparkles, ShieldCheck, Truck, Gift, X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { createClient } from '@/lib/supabase/client';
 import { Input } from '@/components/ui/Input';
@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/Button';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { loginDemo } = useAuth();
+  const { loginWithPassword, loginWithGoogleEmail } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,34 +47,17 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const supabase = createClient();
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-      if (supabaseUrl && !supabaseUrl.includes('placeholder') && !supabaseUrl.includes('your-project')) {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: cleanEmail,
-          password,
-        });
-
-        if (!error && data?.user) {
-          router.push('/account');
-          return;
-        }
+      const result = await loginWithPassword(cleanEmail, password);
+      if (result.error || !result.user) {
+        setErrorMessage(result.error || 'Incorrect email or password.');
+        return;
       }
-
-      // Fallback local session for this specific email
-      loginDemo(cleanEmail);
       router.push('/account');
-    } catch (err: any) {
-      loginDemo(cleanEmail);
-      router.push('/account');
+    } catch {
+      setErrorMessage('Unable to sign in right now. Please try again.');
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleQuickDemoLogin = () => {
-    loginDemo('patron@vishnuhomeproducts.in', 'Karthik Kamath');
-    router.push('/account');
   };
 
   const handleGoogleLogin = async () => {
@@ -97,7 +80,7 @@ export default function LoginPage() {
     }
   };
 
-  const handleGoogleSubmit = (e: React.FormEvent) => {
+  const handleGoogleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setGoogleError('');
     const cleanGmail = googleEmail.trim().toLowerCase();
@@ -110,7 +93,11 @@ export default function LoginPage() {
       return;
     }
 
-    loginDemo(cleanGmail, cleanGmail.split('@')[0]);
+    const result = await loginWithGoogleEmail(cleanGmail, cleanGmail.split('@')[0]);
+    if (result.error) {
+      setGoogleError(result.error);
+      return;
+    }
     setShowGoogleModal(false);
     router.push('/account');
   };
@@ -184,12 +171,12 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* 1-Tap Instant Demo Patron Login + Google OAuth */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {/* Google Sign-In */}
+          <div>
             <button
               type="button"
               onClick={handleGoogleLogin}
-              className="py-2.5 px-4 bg-white border border-brandBorder rounded-button text-xs font-bold text-brandText hover:bg-brandBg flex items-center justify-center gap-2 transition-all shadow-xs"
+              className="w-full py-2.5 px-4 bg-white border border-brandBorder rounded-button text-xs font-bold text-brandText hover:bg-brandBg flex items-center justify-center gap-2 transition-all shadow-xs"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
                 <path
@@ -209,16 +196,7 @@ export default function LoginPage() {
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                 />
               </svg>
-              <span>Google Sign In</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleQuickDemoLogin}
-              className="py-2.5 px-4 bg-brandAccent-light border border-red-200 rounded-button text-xs font-bold text-brandRed hover:bg-brandRed hover:text-white flex items-center justify-center gap-1.5 transition-all"
-            >
-              <Zap className="w-3.5 h-3.5" />
-              <span>1-Tap Guest Login</span>
+              <span>Continue with Google</span>
             </button>
           </div>
 

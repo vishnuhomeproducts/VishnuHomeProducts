@@ -22,6 +22,10 @@ import {
   deleteProduct,
 } from '../src/lib/productsStore';
 import { getAllCoupons, getStoreConfig, updateStoreConfig } from '../src/lib/storeData';
+import {
+  registerUserWithPassword,
+  authenticateUserWithPassword,
+} from '../src/lib/usersStore';
 import { ensureTursoSchema, executeTursoQuery, isTursoConfigured } from '../src/lib/tursoDb';
 
 async function testTursoIntegration() {
@@ -101,12 +105,44 @@ async function testTursoIntegration() {
   console.log('4. Testing Store Settings & Coupons KV in Turso...');
   const coupons = await getAllCoupons();
   const cfg = await getStoreConfig();
-  await updateStoreConfig({ storeName: cfg.storeName });
+  await updateStoreConfig({ storeName: cfg.storeName, codEnabled: false });
   const kvRows = await executeTursoQuery("SELECT key FROM store_kv WHERE key = 'settings';");
   if (kvRows.length === 0 || coupons.length === 0) {
     throw new Error('Store KV persistence failed in Turso');
   }
-  console.log('   ✓ Store KV (coupons + settings) persisted to Turso');
+  console.log('   ✓ Store KV (coupons + settings with codEnabled=false) persisted to Turso');
+
+  // Users Auth lifecycle in Turso
+  console.log('5. Testing Real Password Auth in Turso (users table)...');
+  const testEmail = `auth.verify.${Date.now()}@gmail.com`;
+  const reg = await registerUserWithPassword({
+    email: testEmail,
+    name: 'Auth Verify User',
+    password: 'SecretPassword123',
+  });
+  if (!reg.user) throw new Error(`User registration failed: ${reg.error}`);
+  const dup = await registerUserWithPassword({
+    email: testEmail,
+    name: 'Dup User',
+    password: 'SecretPassword123',
+  });
+  if (dup.status !== 409) throw new Error('Expected 409 for duplicate user registration');
+  const badLogin = await authenticateUserWithPassword({
+    email: testEmail,
+    password: 'WrongPassword',
+  });
+  if (badLogin.user || badLogin.status !== 401) {
+    throw new Error('Wrong password should fail with 401');
+  }
+  const goodLogin = await authenticateUserWithPassword({
+    email: testEmail,
+    password: 'SecretPassword123',
+  });
+  if (!goodLogin.user || goodLogin.user.email !== testEmail) {
+    throw new Error('Valid password login failed');
+  }
+  await executeTursoQuery('DELETE FROM users WHERE email = ?;', [testEmail]);
+  console.log('   ✓ Turso scrypt password hashing, duplicate check & auth verified');
 
   // Verify admin read
   await getAllAdminOrders();

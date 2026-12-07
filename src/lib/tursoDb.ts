@@ -211,28 +211,43 @@ async function runSchemaSync(): Promise<void> {
         updated_at TEXT
       );`,
     },
+    {
+      sql: `CREATE TABLE IF NOT EXISTS users (
+        id TEXT PRIMARY KEY,
+        email TEXT UNIQUE NOT NULL,
+        name TEXT,
+        phone TEXT,
+        password_hash TEXT,
+        auth_provider TEXT DEFAULT 'password',
+        created_at TEXT,
+        updated_at TEXT
+      );`,
+    },
+  ]);
+
+  const pragmaResults = await executeTursoBatch([
     { sql: `PRAGMA table_info(orders);` },
     { sql: `PRAGMA table_info(products);` },
-  ]).then(async (results) => {
-    const orderCols = new Set((results[3] || []).map((r: any) => String(r.name)));
-    const productCols = new Set((results[4] || []).map((r: any) => String(r.name)));
+  ]);
 
-    const alterStatements: Array<{ sql: string }> = [];
-    for (const [col, def] of ORDERS_EXTRA_COLUMNS) {
-      if (!orderCols.has(col)) {
-        alterStatements.push({ sql: `ALTER TABLE orders ADD COLUMN ${col} ${def};` });
-      }
-    }
-    for (const [col, def] of PRODUCTS_EXTRA_COLUMNS) {
-      if (!productCols.has(col)) {
-        alterStatements.push({ sql: `ALTER TABLE products ADD COLUMN ${col} ${def};` });
-      }
-    }
+  const orderCols = new Set((pragmaResults[0] || []).map((r: any) => String(r.name)));
+  const productCols = new Set((pragmaResults[1] || []).map((r: any) => String(r.name)));
 
-    if (alterStatements.length > 0) {
-      await executeTursoBatch(alterStatements);
+  const alterStatements: Array<{ sql: string }> = [];
+  for (const [col, def] of ORDERS_EXTRA_COLUMNS) {
+    if (!orderCols.has(col)) {
+      alterStatements.push({ sql: `ALTER TABLE orders ADD COLUMN ${col} ${def};` });
     }
-  });
+  }
+  for (const [col, def] of PRODUCTS_EXTRA_COLUMNS) {
+    if (!productCols.has(col)) {
+      alterStatements.push({ sql: `ALTER TABLE products ADD COLUMN ${col} ${def};` });
+    }
+  }
+
+  if (alterStatements.length > 0) {
+    await executeTursoBatch(alterStatements);
+  }
 }
 
 /**

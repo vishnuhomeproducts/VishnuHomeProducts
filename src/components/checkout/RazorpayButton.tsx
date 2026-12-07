@@ -18,22 +18,24 @@ interface RazorpayButtonProps {
   formData: CheckoutFormData;
   isValid: boolean;
   onValidate: () => Promise<boolean>;
+  deliveryFeeOverride?: number;
 }
 
 export const RazorpayButton: React.FC<RazorpayButtonProps> = ({
   formData,
   isValid,
   onValidate,
+  deliveryFeeOverride,
 }) => {
   const router = useRouter();
-  const { items, coupon, getTotal, getSubtotal, getDeliveryFee, getDiscount, clearCart } = useCart();
+  const { items, coupon, codEnabled, getSubtotal, getDeliveryFee, getDiscount, clearCart } = useCart();
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const total = getTotal();
   const subtotal = getSubtotal();
-  const deliveryFee = getDeliveryFee();
+  const deliveryFee = deliveryFeeOverride ?? getDeliveryFee();
   const discount = getDiscount();
+  const total = Math.max(0, subtotal + deliveryFee - discount);
 
   const loadRazorpayScript = (): Promise<boolean> => {
     return new Promise((resolve) => {
@@ -67,10 +69,15 @@ export const RazorpayButton: React.FC<RazorpayButtonProps> = ({
     try {
       // If Cash on Delivery was selected
       if (formData.paymentMethod === 'cod') {
+        if (!codEnabled) {
+          setErrorMessage('Cash on Delivery is not yet started. Please complete payment securely online via UPI, Cards, or NetBanking.');
+          setIsProcessing(false);
+          return;
+        }
         const orderId = 'VHP-' + Math.random().toString(36).substring(2, 9).toUpperCase();
         
         // Save order locally/in database
-        saveOrderToHistory({
+        await saveOrderToHistory({
           id: orderId,
           items: items.map((i) => ({ ...i, unit_price: i.price })),
           subtotal,
@@ -80,6 +87,7 @@ export const RazorpayButton: React.FC<RazorpayButtonProps> = ({
           coupon_code: coupon?.code,
           status: 'confirmed',
           payment_status: 'unpaid',
+          payment_method: 'cod',
           shipping_name: formData.name,
           shipping_phone: formData.phone,
           shipping_email: formData.email,
@@ -115,7 +123,7 @@ export const RazorpayButton: React.FC<RazorpayButtonProps> = ({
       const activeKeyId =
         orderData.key_id ||
         process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
-        'rzp_live_TwPhPdtyvx4ygv';
+        'rzp_test_placeholder';
 
       if (!res.ok || !orderData.order_id || orderData.simulated) {
         // Fallback demo simulation if live Razorpay keys are not yet configured in env
@@ -178,7 +186,7 @@ export const RazorpayButton: React.FC<RazorpayButtonProps> = ({
 
             const verifyData = await verifyRes.json();
             if (verifyRes.ok && verifyData.success) {
-              saveOrderToHistory({
+              await saveOrderToHistory({
                 id: orderData.order_id,
                 items: items.map((i) => ({ ...i, unit_price: i.price })),
                 subtotal,
@@ -195,7 +203,7 @@ export const RazorpayButton: React.FC<RazorpayButtonProps> = ({
                 shipping_email: formData.email,
                 shipping_address: formData,
                 created_at: new Date().toISOString(),
-              });
+              }, true);
 
               clearCart();
               router.push(`/order/${orderData.order_id}`);
@@ -226,7 +234,7 @@ export const RazorpayButton: React.FC<RazorpayButtonProps> = ({
     }
   };
 
-  const saveOrderToHistory = async (order: any) => {
+  const saveOrderToHistory = async (order: any, skipServerCreate = false) => {
     try {
       const email = (order.shipping_email || formData.email || '').trim().toLowerCase();
       if (email) {
@@ -258,15 +266,17 @@ export const RazorpayButton: React.FC<RazorpayButtonProps> = ({
         }
       }
 
-      // Save to backend orders store & admin hub
-      await fetch('/api/orders/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...order,
-          shipping_email: email,
-        }),
-      });
+      if (!skipServerCreate) {
+        // Save to backend orders store & admin hub
+        await fetch('/api/orders/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...order,
+            shipping_email: email,
+          }),
+        });
+      }
     } catch (e) {
       // ignore storage errors
     }

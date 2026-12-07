@@ -5,13 +5,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Sparkles, ShieldCheck, Truck, Gift } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { createClient } from '@/lib/supabase/client';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 
 export default function SignupPage() {
   const router = useRouter();
-  const { loginDemo } = useAuth();
+  const { registerWithPassword } = useAuth();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -30,34 +29,22 @@ export default function SignupPage() {
       return;
     }
 
+    if (password.length < 6) {
+      setErrorMessage('Password must be at least 6 characters.');
+      return;
+    }
+
     setIsLoading(true);
 
     try {
-      const supabase = createClient();
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-      if (supabaseUrl && !supabaseUrl.includes('placeholder') && !supabaseUrl.includes('your-project')) {
-        const { data, error } = await supabase.auth.signUp({
-          email: cleanEmail,
-          password,
-          options: {
-            data: {
-              name: cleanName,
-            },
-          },
-        });
-
-        if (!error && data?.user) {
-          loginDemo(cleanEmail, cleanName);
-          router.push('/account');
-          return;
-        }
+      const result = await registerWithPassword(cleanName, cleanEmail, password);
+      if (result.error || !result.user) {
+        setErrorMessage(result.error || 'Could not create account.');
+        return;
       }
-
-      loginDemo(cleanEmail, cleanName);
       router.push('/account');
-    } catch (err: any) {
-      loginDemo(cleanEmail, cleanName);
-      router.push('/account');
+    } catch {
+      setErrorMessage('Unable to create account right now. Please try again.');
     } finally {
       setIsLoading(false);
     }

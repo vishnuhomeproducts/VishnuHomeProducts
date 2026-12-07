@@ -10,6 +10,7 @@ import { calculateDeliveryFee } from '@/lib/delivery';
 import { validateStoreCoupon, incrementCouponUse } from '@/lib/storeData';
 import { calculateTieredUnitPrice } from '@/lib/utils';
 import { trackDelhiveryShipment } from '@/lib/delhivery';
+import { verifyAdminSession, verifyCustomerSession } from '@/lib/authSession';
 
 export async function GET(
   req: Request,
@@ -21,16 +22,27 @@ export async function GET(
       return NextResponse.json({ error: 'Order ID is required' }, { status: 400 });
     }
 
-    // Support /api/orders/user?email=...&userId=... for user-isolated order lookups
+    // Support /api/orders/user?email=...&userId=... for authenticated user-isolated lookups
     if (id.toLowerCase() === 'user') {
       const url = new URL(req.url);
-      const email = url.searchParams.get('email') || '';
+      const email = (url.searchParams.get('email') || '').trim().toLowerCase();
       const userId = url.searchParams.get('userId') || undefined;
-      if (!email && !userId) {
+
+      const customerSession = verifyCustomerSession(req);
+      const adminSession = verifyAdminSession(req);
+      if (!customerSession && !adminSession) {
+        return NextResponse.json({ error: 'Sign in required', orders: [] }, { status: 401 });
+      }
+      if (customerSession && !adminSession && email && customerSession.email.toLowerCase() !== email) {
+        return NextResponse.json({ error: 'Forbidden', orders: [] }, { status: 403 });
+      }
+
+      const targetEmail = adminSession ? email : customerSession!.email;
+      if (!targetEmail && !userId) {
         return NextResponse.json({ orders: [] });
       }
-      const userOrders = await getOrdersForUser(email, userId);
-      return NextResponse.json({ orders: userOrders });
+      const userOrders = await getOrdersForUser(targetEmail, userId);
+      return NextResponse.json({ orders: userOrders }, { headers: { 'Cache-Control': 'no-store' } });
     }
 
     const orders = await getAllAdminOrders();
@@ -42,6 +54,11 @@ export async function GET(
 
     if (!order) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+    }
+
+    if (!verifyAdminSession(req)) {
+      const { admin_notes, ...customerSafeOrder } = order;
+      return NextResponse.json({ order: customerSafeOrder });
     }
 
     return NextResponse.json({ order });

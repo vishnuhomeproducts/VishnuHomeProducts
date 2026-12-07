@@ -49,7 +49,7 @@ export const useCart = create<CartStore>()(
       isDrawerOpen: false,
       freeShippingThreshold: 499,
       standardDeliveryFee: 50,
-      codEnabled: true,
+      codEnabled: false,
 
       syncStoreSettings: (settings) =>
         set((state) => ({

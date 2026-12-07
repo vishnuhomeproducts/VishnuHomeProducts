@@ -3,10 +3,10 @@ import Razorpay from 'razorpay';
 export const RAZORPAY_KEY_ID =
   process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
   process.env.RAZORPAY_KEY_ID ||
-  'rzp_live_TwPhPdtyvx4ygv';
+  'rzp_test_placeholder';
 
 const RAZORPAY_KEY_SECRET =
-  process.env.RAZORPAY_KEY_SECRET || 'aBxBNXdsixOBCjadbUseaiFY';
+  process.env.RAZORPAY_KEY_SECRET || 'razorpay_secret_placeholder';
 
 export function getRazorpayInstance() {
   return new Razorpay({
@@ -21,4 +21,3 @@ export function getRazorpayInstance() {
 export const razorpay = getRazorpayInstance();
 export const getRazorpaySecret = () =>
   process.env.RAZORPAY_KEY_SECRET || RAZORPAY_KEY_SECRET;
-

@@ -1,6 +1,19 @@
 import { NextResponse } from 'next/server';
 import { isTursoConfigured } from '@/lib/tursoDb';
 import {
+  CUSTOMER_COOKIE_NAME,
+  signSessionToken,
+  verifyAdminSession,
+  verifyCustomerSession,
+} from '@/lib/authSession';
+import {
+  authenticateUserWithPassword,
+  findUserByEmail,
+  registerUserWithPassword,
+  updateUserProfileInStore,
+  upsertGoogleUser,
+} from '@/lib/usersStore';
+import {
   getAllCoupons,
   validateStoreCoupon,
   getAllQueries,
@@ -59,6 +72,9 @@ export async function GET(
 
   // 3. Customer Product Reviews
   if (action === 'reviews') {
+    if (!verifyAdminSession(req)) {
+      return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
+    }
     try {
       const { searchParams } = new URL(req.url);
       const slug = searchParams.get('slug') || undefined;
@@ -84,6 +100,26 @@ export async function GET(
     } catch (err: any) {
       return NextResponse.json({ error: err.message || 'Failed to fetch settings' }, { status: 500 });
     }
+  }
+
+  // 5. Current Authenticated Customer Session: GET /api/store/auth-session
+  if (action === 'auth-session') {
+    const session = verifyCustomerSession(req);
+    if (!session) {
+      return NextResponse.json({ user: null }, { headers: { 'Cache-Control': 'no-store' } });
+    }
+    const dbUser = await findUserByEmail(session.email);
+    return NextResponse.json(
+      {
+        user: {
+          id: dbUser?.id || session.id,
+          email: session.email,
+          name: dbUser?.name || session.name || session.email.split('@')[0],
+          phone: dbUser?.phone || session.phone || '',
+        },
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 
   return NextResponse.json({ error: 'Not found' }, { status: 404 });
@@ -147,6 +183,9 @@ export async function POST(
 
   // 3. Add Review
   if (action === 'reviews') {
+    if (!verifyAdminSession(req)) {
+      return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
+    }
     try {
       const body = await req.json();
       if (!body?.customer_name || !body?.comment) {
@@ -170,8 +209,11 @@ export async function POST(
     }
   }
 
-  // 4. Update Settings
+  // 4. Update Settings (Admin only)
   if (action === 'settings') {
+    if (!verifyAdminSession(req)) {
+      return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
+    }
     try {
       const body = await req.json();
       const settings = await updateStoreConfig(body);
@@ -179,6 +221,129 @@ export async function POST(
     } catch (err: any) {
       return NextResponse.json({ error: err.message || 'Failed to save settings' }, { status: 500 });
     }
+  }
+
+  // 5. Customer Registration: POST /api/store/auth-register
+  if (action === 'auth-register') {
+    try {
+      const { email, password, name, phone } = await req.json();
+      const result = await registerUserWithPassword({
+        email: email || '',
+        password: password || '',
+        name: name || '',
+        phone,
+      });
+      if (!result.user) {
+        return NextResponse.json({ error: result.error }, { status: result.status || 400 });
+      }
+      const token = signSessionToken({
+        id: result.user.id,
+        email: result.user.email,
+        name: result.user.name,
+        phone: result.user.phone,
+        role: 'customer',
+      });
+      const res = NextResponse.json({
+        user: {
+          id: result.user.id,
+          email: result.user.email,
+          name: result.user.name,
+          phone: result.user.phone,
+        },
+      });
+      res.cookies.set(CUSTOMER_COOKIE_NAME, token, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 14,
+      });
+      return res;
+    } catch {
+      return NextResponse.json({ error: 'Registration failed' }, { status: 500 });
+    }
+  }
+
+  // 6. Customer Login: POST /api/store/auth-login
+  if (action === 'auth-login') {
+    try {
+      const { email, password } = await req.json();
+      const result = await authenticateUserWithPassword({
+        email: email || '',
+        password: password || '',
+      });
+      if (!result.user) {
+        return NextResponse.json({ error: result.error }, { status: result.status || 401 });
+      }
+      const token = signSessionToken({
+        id: result.user.id,
+        email: result.user.email,
+        name: result.user.name,
+        phone: result.user.phone,
+        role: 'customer',
+      });
+      const res = NextResponse.json({
+        user: {
+          id: result.user.id,
+          email: result.user.email,
+          name: result.user.name,
+          phone: result.user.phone,
+        },
+      });
+      res.cookies.set(CUSTOMER_COOKIE_NAME, token, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 14,
+      });
+      return res;
+    } catch {
+      return NextResponse.json({ error: 'Sign-in failed' }, { status: 500 });
+    }
+  }
+
+  // 7. Customer Google/Gmail Sign-In: POST /api/store/auth-google
+  if (action === 'auth-google') {
+    try {
+      const { email, name } = await req.json();
+      const result = await upsertGoogleUser({ email: email || '', name });
+      if (!result.user) {
+        return NextResponse.json({ error: result.error || 'Invalid email' }, { status: 400 });
+      }
+      const token = signSessionToken({
+        id: result.user.id,
+        email: result.user.email,
+        name: result.user.name,
+        phone: result.user.phone,
+        role: 'customer',
+      });
+      const res = NextResponse.json({
+        user: {
+          id: result.user.id,
+          email: result.user.email,
+          name: result.user.name,
+          phone: result.user.phone,
+        },
+      });
+      res.cookies.set(CUSTOMER_COOKIE_NAME, token, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 14,
+      });
+      return res;
+    } catch {
+      return NextResponse.json({ error: 'Google sign-in failed' }, { status: 500 });
+    }
+  }
+
+  // 8. Customer Logout: POST /api/store/auth-logout
+  if (action === 'auth-logout') {
+    const res = NextResponse.json({ success: true });
+    res.cookies.delete(CUSTOMER_COOKIE_NAME);
+    return res;
   }
 
   return NextResponse.json({ error: 'Not found' }, { status: 404 });
@@ -190,7 +355,33 @@ export async function PATCH(
 ) {
   const action = params.slug?.[0] || '';
 
+  if (action === 'profile') {
+    const session = verifyCustomerSession(req);
+    if (!session) {
+      return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+    }
+    try {
+      const { name, phone } = await req.json();
+      const updated = await updateUserProfileInStore({
+        email: session.email,
+        name,
+        phone,
+      });
+      return NextResponse.json({
+        success: true,
+        user: updated
+          ? { id: updated.id, email: updated.email, name: updated.name, phone: updated.phone }
+          : null,
+      });
+    } catch {
+      return NextResponse.json({ error: 'Failed to update profile' }, { status: 500 });
+    }
+  }
+
   if (action === 'queries') {
+    if (!verifyAdminSession(req)) {
+      return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
+    }
     try {
       const { id, status, reply } = await req.json();
       if (!id || !status) {
@@ -204,6 +395,9 @@ export async function PATCH(
   }
 
   if (action === 'reviews') {
+    if (!verifyAdminSession(req)) {
+      return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
+    }
     try {
       const { id } = await req.json();
       if (!id) {
@@ -226,6 +420,9 @@ export async function DELETE(
   const action = params.slug?.[0] || '';
 
   if (action === 'reviews') {
+    if (!verifyAdminSession(req)) {
+      return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
+    }
     try {
       const { searchParams } = new URL(req.url);
       const id = searchParams.get('id');
