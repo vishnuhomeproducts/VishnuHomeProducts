@@ -206,7 +206,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
       {/* Sidebar: Modern Warm Obsidian & Crimson Ruby Theme */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-[#111319] border-r border-white/[0.08] text-slate-100 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 w-[85vw] max-w-[18rem] lg:w-72 bg-[#111319] border-r border-white/[0.08] text-slate-100 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         } shadow-2xl`}
       >

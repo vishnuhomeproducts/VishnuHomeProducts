@@ -87,7 +87,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, isOpen, onClo
           </div>
 
           {/* Customer & Shipping Section */}
-          <div className="grid grid-cols-2 gap-4 p-4 rounded-card bg-brandBg border border-brandBorder">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-card bg-brandBg border border-brandBorder">
             <div>
               <div className="text-[10px] font-bold uppercase tracking-wider text-brandText3 mb-1">
                 Bill To / Customer Details:
@@ -118,8 +118,8 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, isOpen, onClo
           </div>
 
           {/* Items Table */}
-          <div className="border border-brandBorder rounded-card overflow-hidden">
-            <table className="w-full text-left">
+          <div className="border border-brandBorder rounded-card overflow-x-auto">
+            <table className="w-full min-w-[520px] text-left">
               <thead className="bg-brandBg text-[11px] text-brandText3 font-bold uppercase border-b border-brandBorder">
                 <tr>
                   <th className="py-2.5 px-3">#</th>

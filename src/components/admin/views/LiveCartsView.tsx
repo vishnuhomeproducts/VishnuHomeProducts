@@ -270,11 +270,11 @@ export const LiveCartsView: React.FC<LiveCartsViewProps> = ({ carts }) => {
       {/* 1. Header Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-1 border-b border-white/60">
         <div>
-          <div className="flex items-center gap-2.5">
-            <h2 className="font-display font-bold text-xl sm:text-2xl text-slate-800">
+          <div className="flex items-center flex-wrap gap-2">
+            <h2 className="font-display font-bold text-lg sm:text-2xl text-slate-800">
               Live Radar &amp; Carts Hub
             </h2>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-xs">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-xs shrink-0">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
               Live Sync (4s)
             </span>
@@ -284,7 +284,7 @@ export const LiveCartsView: React.FC<LiveCartsViewProps> = ({ carts }) => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-end md:self-auto">
+        <div className="flex items-center flex-wrap gap-2 self-start md:self-auto">
           <button
             onClick={() => setAutoSync(!autoSync)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
@@ -324,13 +324,13 @@ export const LiveCartsView: React.FC<LiveCartsViewProps> = ({ carts }) => {
       </div>
 
       {/* 2. Top 4 KPI Metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="clay-card p-4 space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+        <div className="clay-card p-3 sm:p-4 space-y-1 min-w-0">
+          <div className="flex items-center justify-between gap-1 flex-wrap">
+            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Live Radar Visitors
             </span>
-            <span className="text-[9px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center gap-1">
+            <span className="text-[9px] px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center gap-1 shrink-0">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
               Active Now
             </span>
@@ -392,23 +392,23 @@ export const LiveCartsView: React.FC<LiveCartsViewProps> = ({ carts }) => {
       </div>
 
       {/* 3. Sub-Tabs Bar & View Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-1">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => setActiveSubTab('radar')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+            className={`px-3 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
               activeSubTab === 'radar'
                 ? 'clay-btn-red text-white'
                 : 'clay-btn-light text-slate-600'
             }`}
           >
-            <Radio className="w-3.5 h-3.5" />
+            <Radio className="w-3.5 h-3.5 shrink-0" />
             <span>Live Radar ({visitors.length})</span>
           </button>
 
           <button
             onClick={() => setActiveSubTab('abandoned')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+            className={`px-3 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
               activeSubTab === 'abandoned'
                 ? 'clay-btn-red text-white'
                 : 'clay-btn-light text-slate-600'
@@ -419,7 +419,7 @@ export const LiveCartsView: React.FC<LiveCartsViewProps> = ({ carts }) => {
 
           <button
             onClick={() => setActiveSubTab('failed')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+            className={`px-3 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all ${
               activeSubTab === 'failed'
                 ? 'clay-btn-red text-white'
                 : 'clay-btn-light text-slate-600'
@@ -430,7 +430,7 @@ export const LiveCartsView: React.FC<LiveCartsViewProps> = ({ carts }) => {
 
           <button
             onClick={() => setActiveSubTab('recovered')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+            className={`px-3 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all ${
               activeSubTab === 'recovered'
                 ? 'clay-btn-red text-white'
                 : 'clay-btn-light text-slate-600'
@@ -441,7 +441,7 @@ export const LiveCartsView: React.FC<LiveCartsViewProps> = ({ carts }) => {
         </div>
 
         {/* View Switcher: Live Radar vs Table */}
-        <div className="flex items-center gap-1.5 self-end sm:self-auto">
+        <div className="flex items-center gap-1.5 self-start sm:self-auto">
           <div className="clay-card-flat p-1 flex items-center gap-1 rounded-xl">
             <button
               onClick={() => setViewMode('radar')}
@@ -555,12 +555,12 @@ export const LiveCartsView: React.FC<LiveCartsViewProps> = ({ carts }) => {
           </div>
 
           {/* Concentric Radar Canvas */}
-          <div className="relative w-full h-[480px] sm:h-[540px] flex items-center justify-center overflow-hidden select-none bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#131929] via-[#090c14] to-[#04060b]">
+          <div className="relative w-full h-[320px] sm:h-[520px] flex items-center justify-center overflow-hidden select-none bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#131929] via-[#090c14] to-[#04060b]">
             {/* Background Grid Lines */}
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:40px_40px]" />
 
             {/* Continuous Sweeping Radar Beam (Crimson-Rose gradient) */}
-            <div className="absolute w-[440px] h-[440px] sm:w-[500px] sm:h-[500px] rounded-full pointer-events-none animate-radar-sweep">
+            <div className="absolute w-[270px] h-[270px] sm:w-[440px] sm:h-[440px] md:w-[500px] md:h-[500px] rounded-full pointer-events-none animate-radar-sweep">
               <div
                 className="w-full h-full rounded-full"
                 style={{
@@ -570,29 +570,29 @@ export const LiveCartsView: React.FC<LiveCartsViewProps> = ({ carts }) => {
             </div>
 
             {/* Ring 4 (Outer: Just Landed < 3m) */}
-            <div className="absolute w-[440px] h-[440px] sm:w-[500px] sm:h-[500px] rounded-full border border-purple-500/20 flex items-start justify-center pt-1.5">
-              <span className="text-[9px] uppercase tracking-wider text-purple-400/80 font-mono bg-[#090c14]/90 px-2 rounded-full">
+            <div className="absolute w-[270px] h-[270px] sm:w-[440px] sm:h-[440px] md:w-[500px] md:h-[500px] rounded-full border border-purple-500/20 flex items-start justify-center pt-1.5">
+              <span className="hidden sm:inline text-[9px] uppercase tracking-wider text-purple-400/80 font-mono bg-[#090c14]/90 px-2 rounded-full">
                 Outer Edge: Just Landed / New Arrivals (&lt; 3m)
               </span>
             </div>
 
             {/* Ring 3 (Mid-Outer: Exploring 3 - 10m) */}
-            <div className="absolute w-[330px] h-[330px] sm:w-[380px] sm:h-[380px] rounded-full border border-sky-500/25 flex items-start justify-center pt-1.5">
-              <span className="text-[9px] uppercase tracking-wider text-sky-400/80 font-mono bg-[#090c14]/90 px-2 rounded-full">
+            <div className="absolute w-[205px] h-[205px] sm:w-[330px] sm:h-[330px] md:w-[380px] md:h-[380px] rounded-full border border-sky-500/25 flex items-start justify-center pt-1.5">
+              <span className="hidden sm:inline text-[9px] uppercase tracking-wider text-sky-400/80 font-mono bg-[#090c14]/90 px-2 rounded-full">
                 Mid-Outer: Exploring Pickles &amp; Spices (3 - 10m)
               </span>
             </div>
 
             {/* Ring 2 (Mid-Inner: Active Cart 10 - 20m) */}
-            <div className="absolute w-[220px] h-[220px] sm:w-[260px] sm:h-[260px] rounded-full border border-emerald-500/30 flex items-start justify-center pt-1.5">
-              <span className="text-[9px] uppercase tracking-wider text-emerald-400/80 font-mono bg-[#090c14]/90 px-2 rounded-full">
+            <div className="absolute w-[140px] h-[140px] sm:w-[220px] sm:h-[220px] md:w-[260px] md:h-[260px] rounded-full border border-emerald-500/30 flex items-start justify-center pt-1.5">
+              <span className="hidden sm:inline text-[9px] uppercase tracking-wider text-emerald-400/80 font-mono bg-[#090c14]/90 px-2 rounded-full">
                 Mid-Inner: Active Shopper &amp; Cart (10 - 20m)
               </span>
             </div>
 
             {/* Ring 1 (Core: Long Stay > 20m) */}
-            <div className="absolute w-[120px] h-[120px] sm:w-[150px] sm:h-[150px] rounded-full border border-rose-500/35 flex items-start justify-center pt-1">
-              <span className="text-[8.5px] uppercase tracking-wider text-rose-400/80 font-mono bg-[#090c14]/90 px-1.5 rounded-full">
+            <div className="absolute w-[82px] h-[82px] sm:w-[120px] sm:h-[120px] md:w-[150px] md:h-[150px] rounded-full border border-rose-500/35 flex items-start justify-center pt-1">
+              <span className="hidden sm:inline text-[8.5px] uppercase tracking-wider text-rose-400/80 font-mono bg-[#090c14]/90 px-1.5 rounded-full">
                 Core: Checkout (&gt; 20m)
               </span>
             </div>
@@ -673,18 +673,18 @@ export const LiveCartsView: React.FC<LiveCartsViewProps> = ({ carts }) => {
           </div>
 
           {/* Quick Click Hint Strip */}
-          <div className="p-3 bg-[#0d101a] border-t border-white/[0.08] text-xs text-slate-400 flex items-center justify-between">
+          <div className="p-3 bg-[#0d101a] border-t border-white/[0.08] text-xs text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <span className="text-[11px] flex items-center gap-1.5">
               <span>💡</span>
               <span>Click on any customer name below to open their live telemetry &amp; cart footprint:</span>
             </span>
 
-            <div className="flex items-center gap-2 overflow-x-auto">
+            <div className="flex items-center gap-2 overflow-x-auto max-w-full pb-0.5">
               {visitors.slice(0, 4).map((v) => (
                 <button
                   key={v.id}
                   onClick={() => handleOpenVisitorModal(v)}
-                  className="px-2.5 py-1 rounded-lg bg-[#191d2c] hover:bg-[#22283c] border border-white/10 text-slate-200 text-[11px] font-bold flex items-center gap-1.5 transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-[#191d2c] hover:bg-[#22283c] border border-white/10 text-slate-200 text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                 >
                   <span>{v.name}</span>
                   <span className="text-[10px] text-rose-400 font-mono">({formatTime(v.timeOnPageSeconds)})</span>
@@ -723,7 +723,7 @@ export const LiveCartsView: React.FC<LiveCartsViewProps> = ({ carts }) => {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[680px] text-left text-xs">
               <thead className="bg-[#eaedf2]/70 text-slate-500 font-bold uppercase text-[10px] tracking-wider border-b border-white/60">
                 <tr>
                   <th className="py-3 px-4">Visitor / Location</th>
@@ -900,7 +900,7 @@ export const LiveCartsView: React.FC<LiveCartsViewProps> = ({ carts }) => {
                   </a>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 pt-2 border-t border-rose-200/60">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-rose-200/60">
                   <div className="bg-white p-2.5 rounded-xl border border-rose-100">
                     <div className="text-[10px] text-slate-500 uppercase font-semibold">Time on This Page</div>
                     <div className="text-base font-bold font-price text-brandRed mt-0.5 flex items-center gap-1">

@@ -89,7 +89,7 @@ export const ShipmentsView: React.FC<ShipmentsViewProps> = ({ orders, onPrintInv
           </div>
         </div>
 
-        <div className="clay-card p-5 flex items-center justify-between">
+        <div className="clay-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
               Dispatch Manifest
@@ -98,7 +98,7 @@ export const ShipmentsView: React.FC<ShipmentsViewProps> = ({ orders, onPrintInv
           </div>
           <button
             onClick={() => window.print()}
-            className="px-3.5 py-2 clay-btn-red text-xs font-bold inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 clay-btn-red text-xs font-bold inline-flex items-center gap-1.5 self-start sm:self-auto"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Print Sheet</span>
@@ -107,13 +107,13 @@ export const ShipmentsView: React.FC<ShipmentsViewProps> = ({ orders, onPrintInv
       </div>
 
       {/* Filter Tabs: Clay Pills */}
-      <div className="flex items-center gap-2.5 overflow-x-auto pb-1 text-xs">
-        <span className="text-slate-500 font-semibold mr-1">Partner:</span>
+      <div className="flex items-center gap-2 flex-wrap pb-1 text-xs">
+        <span className="text-slate-500 font-semibold mr-1 shrink-0">Partner:</span>
         {['all', 'Delhivery', 'Blue Dart', 'India Post', 'Local'].map((p) => (
           <button
             key={p}
             onClick={() => setPartnerFilter(p)}
-            className={`px-4 py-1.5 transition-all ${
+            className={`px-3 sm:px-4 py-1.5 whitespace-nowrap shrink-0 transition-all ${
               partnerFilter === p ? 'clay-pill-active font-bold' : 'clay-pill-inactive font-medium'
             }`}
           >
@@ -124,16 +124,16 @@ export const ShipmentsView: React.FC<ShipmentsViewProps> = ({ orders, onPrintInv
 
       {/* Shipments Table: Clay Card */}
       <div className="clay-card overflow-hidden">
-        <div className="p-4 border-b border-white/60 flex items-center justify-between">
+        <div className="p-4 border-b border-white/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Truck className="w-4 h-4 text-brandRed" />
+            <Truck className="w-4 h-4 text-brandRed shrink-0" />
             <h3 className="font-bold text-sm text-brandText">Courier Parcels &amp; Live Tracking Manifest</h3>
           </div>
           <span className="text-xs text-slate-500 font-medium">{filteredShipments.length} shipments found</span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full min-w-[680px] text-left text-xs">
             <thead className="bg-[#e4e8ee]/80 text-slate-600 uppercase font-bold text-[10px] border-b border-white/60">
               <tr>
                 <th className="py-3 px-4">Order #</th>

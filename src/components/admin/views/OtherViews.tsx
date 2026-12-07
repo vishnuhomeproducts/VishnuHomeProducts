@@ -295,7 +295,7 @@ export const OtherViews: React.FC<OtherViewsProps> = ({ tab }) => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span
                   className={`px-3 py-1 rounded-full font-bold text-[11px] shadow-xs ${r.approved
                       ? 'bg-emerald-100 text-brandGreen'
@@ -364,7 +364,7 @@ export const OtherViews: React.FC<OtherViewsProps> = ({ tab }) => {
                     <p className="text-brandText2">&ldquo;{q.message}&rdquo;</p>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-2 flex-wrap">
                     {waPhone && (
                       <a
                         href={`https://wa.me/${waPhone}?text=${waText}`}
@@ -422,12 +422,12 @@ export const OtherViews: React.FC<OtherViewsProps> = ({ tab }) => {
                     onClick={() =>
                       handleSendCannedReply(
                         q,
-                        `Namaskara ${q.name}! 🙏 We offer up to 30% wholesale discount on Wedding Return-Gift 150g jars and 5kg catering buckets. You can calculate instant pricing at: ${window.location.origin}/bulk-orders`
+                        `Namaskara ${q.name}! 🙏 Thank you for reaching out to Vishnu Home Products. Please let us know what items and quantities you are looking for and we will assist you right away.`
                       )
                     }
                     className="px-2.5 py-1 rounded-lg clay-card-flat text-[10px] font-semibold text-brandText hover:text-brandRed"
                   >
-                    🪔 Bulk / Wedding Quote
+                    🙏 General Inquiry Reply
                   </button>
                 </div>
               </div>
@@ -656,12 +656,12 @@ export const OtherViews: React.FC<OtherViewsProps> = ({ tab }) => {
               <span className="text-[11px] text-slate-500">Daily Order Value (₹)</span>
             </div>
 
-            <div className="grid grid-cols-7 gap-2 items-end h-36 pt-4 px-1">
+            <div className="grid grid-cols-7 gap-1 sm:gap-2 items-end h-36 pt-4 px-0.5 sm:px-1">
               {last7Days.map((d) => {
                 const heightPct = Math.max(10, Math.round((d.rev / maxDayRev) * 100));
                 return (
-                  <div key={d.key} className="flex flex-col items-center gap-1.5 h-full justify-end">
-                    <span className="text-[10px] font-price font-bold text-brandRed">
+                  <div key={d.key} className="flex flex-col items-center gap-1 h-full justify-end min-w-0">
+                    <span className="text-[8px] sm:text-[10px] font-price font-bold text-brandRed truncate max-w-full">
                       {d.rev > 0 ? `₹${d.rev}` : '—'}
                     </span>
                     <div
@@ -672,7 +672,7 @@ export const OtherViews: React.FC<OtherViewsProps> = ({ tab }) => {
                         }`}
                       title={`${d.label}: ₹${d.rev} (${d.count} orders)`}
                     />
-                    <span className="text-[10px] text-slate-500 font-medium">{d.label}</span>
+                    <span className="text-[8px] sm:text-[10px] text-slate-500 font-medium truncate max-w-full text-center">{d.label}</span>
                   </div>
                 );
               })}
@@ -756,14 +756,14 @@ export const OtherViews: React.FC<OtherViewsProps> = ({ tab }) => {
           </div>
           <div className="divide-y divide-white/60">
             {topSellers.map((item, idx) => (
-              <div key={item.name} className="p-3.5 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="w-6 h-6 rounded-full bg-brandRed text-white font-bold text-[11px] flex items-center justify-center">
+              <div key={item.name} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-6 h-6 rounded-full bg-brandRed text-white font-bold text-[11px] flex items-center justify-center shrink-0">
                     {idx + 1}
                   </span>
-                  <span className="font-bold text-brandText">{item.name}</span>
+                  <span className="font-bold text-brandText truncate">{item.name}</span>
                 </div>
-                <div className="flex items-center gap-6">
+                <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 pl-8 sm:pl-0 shrink-0">
                   <span className="text-slate-600 font-medium">{item.units} jars sold</span>
                   <span className="font-bold text-brandRed font-price">
                     ₹{item.revenue.toLocaleString('en-IN')}
@@ -809,7 +809,7 @@ export const OtherViews: React.FC<OtherViewsProps> = ({ tab }) => {
               Paste this live Scheduled Fetch URL into Google Merchant Center → Products → Feeds to sync all products, sizes, prices, and stock automatically.
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 flex-wrap">
             <a
               href="/api/google-shopping-feed"
               target="_blank"
@@ -840,7 +840,7 @@ export const OtherViews: React.FC<OtherViewsProps> = ({ tab }) => {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
           {[
             { label: 'About & FSSAI Verification', href: '/about' },
             { label: 'Shipping Policy (2–5 Days)', href: '/shipping-policy' },

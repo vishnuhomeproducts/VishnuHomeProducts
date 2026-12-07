@@ -100,17 +100,17 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   return (
     <div className="space-y-5">
       {/* 1. Main Order Status Tabs (Tactile Clay Buttons) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
-        <div className="flex items-center gap-2.5 flex-wrap">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-1">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => setActiveMainTab('active')}
-            className={`flex items-center gap-2 px-4 py-2 text-xs font-bold ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold whitespace-nowrap ${
               activeMainTab === 'active' ? 'clay-btn-red' : 'clay-btn-light text-brandText2'
             }`}
           >
             <span>Active Orders</span>
             <span
-              className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+              className={`text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full font-bold ${
                 activeMainTab === 'active' ? 'bg-white text-brandRed' : 'bg-slate-200 text-slate-700'
               }`}
             >
@@ -120,14 +120,14 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
           <button
             onClick={() => setActiveMainTab('pending')}
-            className={`flex items-center gap-2 px-4 py-2 text-xs font-bold ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold whitespace-nowrap ${
               activeMainTab === 'pending' ? 'clay-btn-red' : 'clay-btn-light text-brandText2'
             }`}
           >
-            <Clock className="w-3.5 h-3.5" />
+            <Clock className="w-3.5 h-3.5 shrink-0" />
             <span>Pending Verification</span>
             <span
-              className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+              className={`text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full font-bold ${
                 activeMainTab === 'pending' ? 'bg-white text-brandRed' : 'bg-slate-200 text-slate-700'
               }`}
             >
@@ -137,21 +137,21 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
           <button
             onClick={() => setActiveMainTab('archived')}
-            className={`flex items-center gap-2 px-4 py-2 text-xs font-bold ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold whitespace-nowrap ${
               activeMainTab === 'archived' ? 'clay-btn-red' : 'clay-btn-light text-brandText2'
             }`}
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden sm:inline">Recycle Bin</span>
             <span className="sm:hidden">Bin</span>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">
+            <span className="text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">
               {archivedCount}
             </span>
           </button>
         </div>
 
         {/* Bulk select check */}
-        <label className="flex items-center gap-2 text-xs text-brandText2 cursor-pointer select-none self-end sm:self-auto px-2 py-1">
+        <label className="flex items-center gap-2 text-xs text-brandText2 cursor-pointer select-none self-start sm:self-auto px-1 sm:px-2 py-1 whitespace-nowrap">
           <input
             type="checkbox"
             checked={displayedOrders.length > 0 && selectedOrderIds.length === displayedOrders.length}
@@ -163,10 +163,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       </div>
 
       {/* 3. Delivery Sub-Filter Pills (Clay Pills) */}
-      <div className="flex items-center gap-2.5 pt-1 overflow-x-auto pb-1">
+      <div className="flex items-center gap-2 flex-wrap pt-1 pb-1">
         <button
           onClick={() => setDeliveryFilter('all')}
-          className={`text-xs px-4 py-1.5 transition-all ${
+          className={`text-[11px] sm:text-xs px-3 sm:px-4 py-1.5 whitespace-nowrap shrink-0 transition-all ${
             deliveryFilter === 'all' ? 'clay-pill-active font-bold' : 'clay-pill-inactive font-medium'
           }`}
         >
@@ -175,7 +175,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
         <button
           onClick={() => setDeliveryFilter('mangaluru_local')}
-          className={`text-xs px-4 py-1.5 transition-all flex items-center gap-1.5 ${
+          className={`text-[11px] sm:text-xs px-3 sm:px-4 py-1.5 whitespace-nowrap shrink-0 transition-all flex items-center gap-1.5 ${
             deliveryFilter === 'mangaluru_local' ? 'clay-pill-active font-bold' : 'clay-pill-inactive font-medium'
           }`}
         >
@@ -191,7 +191,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
         <button
           onClick={() => setDeliveryFilter('pan_india_courier')}
-          className={`text-xs px-4 py-1.5 transition-all flex items-center gap-1.5 ${
+          className={`text-[11px] sm:text-xs px-3 sm:px-4 py-1.5 whitespace-nowrap shrink-0 transition-all flex items-center gap-1.5 ${
             deliveryFilter === 'pan_india_courier' ? 'clay-pill-active font-bold' : 'clay-pill-inactive font-medium'
           }`}
         >
@@ -319,12 +319,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                   </div>
 
                   {/* Right side: Status Dropdown & Clay Action Icons */}
-                  <div className="flex items-center gap-2 self-end sm:self-auto">
+                  <div className="flex items-center flex-wrap gap-1.5 sm:gap-2 self-start sm:self-auto">
                     {/* Status Select */}
                     <select
                       value={order.status}
                       onChange={(e) => onUpdateStatus(order.id, e.target.value as OrderFulfillmentStatus)}
-                      className={`text-xs font-bold px-3 py-1.5 rounded-xl border-none focus:outline-none transition-all shadow-xs ${
+                      className={`text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-xl border-none focus:outline-none transition-all shadow-xs max-w-full ${
                         order.status === 'delivered'
                           ? 'bg-emerald-100 text-emerald-800'
                           : order.status === 'shipped' || order.status === 'packed'
@@ -387,13 +387,13 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 </div>
 
                 {/* Order Middle: Customer Info, Items & Totals Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 text-xs min-w-0">
                   {/* Customer Information (Columns 1-5): Clay Inset Well */}
-                  <div className="md:col-span-5 space-y-1.5 p-3.5 clay-inset">
+                  <div className="md:col-span-5 space-y-1.5 p-3 sm:p-3.5 clay-inset min-w-0">
                     <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                       Customer Details
                     </div>
-                    <div className="font-bold text-brandText flex items-center gap-1.5 text-sm">
+                    <div className="font-bold text-brandText flex items-center flex-wrap gap-1.5 text-sm">
                       <span>{order.shipping_name}</span>
                       <span className="text-slate-500 font-normal text-xs">({order.shipping_phone})</span>
                     </div>
@@ -554,11 +554,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
                 {/* Inline AWB Editor */}
                 {isEditingAwb && (
-                  <div className="p-3 clay-inset flex flex-col sm:flex-row items-center gap-2.5 text-xs">
+                  <div className="p-3 clay-inset flex flex-col sm:flex-row sm:items-center gap-2.5 text-xs">
                     <select
                       value={courierInput}
                       onChange={(e) => setCourierInput(e.target.value)}
-                      className="px-3 py-2 bg-white/80 border-none rounded-xl text-xs focus:outline-none"
+                      className="w-full sm:w-auto px-3 py-2 bg-white/80 border-none rounded-xl text-xs focus:outline-none"
                     >
                       <option value="Delhivery Surface">Delhivery Surface</option>
                       <option value="Blue Dart Air">Blue Dart Air</option>
@@ -572,12 +572,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                       placeholder="Enter Courier AWB / Waybill #"
                       value={awbInput}
                       onChange={(e) => setAwbInput(e.target.value)}
-                      className="flex-1 px-3 py-2 bg-white/80 border-none rounded-xl text-xs font-mono focus:outline-none"
+                      className="w-full sm:flex-1 px-3 py-2 bg-white/80 border-none rounded-xl text-xs font-mono focus:outline-none"
                     />
 
                     <button
                       onClick={() => handleSaveTracking(order.id)}
-                      className="px-4 py-2 clay-btn-red text-xs font-bold"
+                      className="w-full sm:w-auto px-4 py-2 clay-btn-red text-xs font-bold"
                     >
                       Save Tracking
                     </button>

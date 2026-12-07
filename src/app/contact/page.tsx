@@ -103,10 +103,10 @@ export default function ContactAndPoliciesPage() {
             <div className="p-4 rounded-xl bg-white/5 border border-white/10 text-xs space-y-1">
               <div className="font-bold text-brandAccent flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4" />
-                <span>Bulk, Catering & Gifting Orders</span>
+                <span>Fresh Homemade Batches</span>
               </div>
               <p className="text-white/70 text-[11px]">
-                We supply fresh coastal thokkus and condiments in bulk for family functions, corporate gifting, and retail stores.
+                Every jar of thokku, pickle, and spice blend is prepared fresh in small coastal kitchen batches in Mangalore.
               </p>
             </div>
           </div>
@@ -179,7 +179,6 @@ export default function ContactAndPoliciesPage() {
                   >
                     <option value="Product Inquiry">Product Inquiry</option>
                     <option value="Delivery Query">Delivery & Tracking Query</option>
-                    <option value="Bulk / Wholesale">Bulk / Wholesale Order</option>
                     <option value="Order Support">Order Replacement / Support</option>
                   </select>
                 </div>

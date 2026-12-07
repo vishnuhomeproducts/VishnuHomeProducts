@@ -657,7 +657,7 @@ export const InventoryView: React.FC = () => {
 
         {/* Product Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full min-w-[740px] text-left text-xs">
             <thead className="bg-[#e4e8ee]/80 text-slate-600 uppercase font-bold text-[10px] border-b border-white/60">
               <tr>
                 <th className="py-3 px-4">Product Name</th>
@@ -1057,8 +1057,8 @@ export const InventoryView: React.FC = () => {
                       </button>
                     </div>
 
-                    <div className="rounded-lg overflow-hidden border border-slate-200 bg-white">
-                      <table className="w-full text-left text-xs">
+                    <div className="rounded-lg overflow-x-auto border border-slate-200 bg-white">
+                      <table className="w-full min-w-[460px] text-left text-xs">
                         <thead className="bg-[#e8edf5] text-slate-700 font-semibold text-[11px]">
                           <tr>
                             <th className="py-2.5 px-3">Min Quantity</th>

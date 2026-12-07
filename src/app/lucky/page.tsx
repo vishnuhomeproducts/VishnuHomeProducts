@@ -418,7 +418,7 @@ function LuckyDashboardContent() {
   }
 
   return (
-    <div className="min-h-screen clay-bg flex font-sans antialiased text-slate-800">
+    <div className="min-h-screen clay-bg flex font-sans antialiased text-slate-800 overflow-x-clip max-w-full">
       {/* Sidebar Navigation: Dark Navy Theme with Distinct Category Boxes */}
       <AdminSidebar
         activeTab={activeTab}
@@ -431,7 +431,7 @@ function LuckyDashboardContent() {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-72 flex flex-col min-h-screen">
+      <div className="flex-1 min-w-0 w-full lg:pl-72 flex flex-col min-h-screen">
         {/* Sticky Header */}
         <AdminHeader
           activeTab={activeTab}
@@ -451,7 +451,7 @@ function LuckyDashboardContent() {
         />
 
         {/* View Routing */}
-        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+        <main className="flex-1 min-w-0 p-3 sm:p-6 max-w-7xl w-full mx-auto">
           {activeTab === 'orders' && (
             <OrdersView
               orders={searchedOrders}

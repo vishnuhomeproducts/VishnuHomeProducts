@@ -265,7 +265,7 @@ export const CreateManualOrderModal: React.FC<CreateManualOrderModalProps> = ({
                 className="w-full text-xs px-3.5 py-2.5 clay-inset text-brandText focus:outline-none"
               />
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-[11px] font-medium text-slate-600 mb-1">City</label>
                 <input

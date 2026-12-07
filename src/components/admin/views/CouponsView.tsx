@@ -108,7 +108,7 @@ export const CouponsView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 className="font-display font-bold text-lg sm:text-xl text-brandText">
             Discount Coupons & Live Offers
@@ -208,7 +208,8 @@ export const CouponsView: React.FC = () => {
 
       {/* Coupons Table: Clay Card */}
       <div className="clay-card overflow-hidden">
-        <table className="w-full text-left text-xs">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[600px] text-left text-xs">
           <thead className="bg-[#e4e8ee]/80 text-slate-600 uppercase font-bold text-[10px] border-b border-white/60">
             <tr>
               <th className="py-3 px-4">Coupon Code</th>
@@ -265,6 +266,7 @@ export const CouponsView: React.FC = () => {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );
