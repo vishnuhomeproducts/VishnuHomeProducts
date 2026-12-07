@@ -100,7 +100,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link href="/return-refund-policy" className="hover:text-brandAccent transition-colors">
-                  Return, Replacement & Refund Policy (7-Day)
+                  Return, Replacement &amp; Refund Policy (48-Hr)
                 </Link>
               </li>
               <li>
@@ -164,12 +164,12 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Bar: Copyright & Payment Badges */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50 text-center sm:text-left">
           <div>
             © {new Date().getFullYear()} Vishnu Home Products. All rights reserved. Handcrafted with ❤️ in Mangalore.
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
             <span className="text-[11px] text-white/40 mr-1">Secured by:</span>
             <span className="px-2 py-1 rounded bg-white/10 text-white font-medium text-[10px] tracking-wide border border-white/10">
               Razorpay
@@ -179,9 +179,6 @@ export const Footer: React.FC = () => {
             </span>
             <span className="px-2 py-1 rounded bg-white/10 text-white font-medium text-[10px] tracking-wide border border-white/10">
               Cards & NetBanking
-            </span>
-            <span className="px-2 py-1 rounded bg-white/10 text-white font-medium text-[10px] tracking-wide border border-white/10">
-              COD Available
             </span>
           </div>
         </div>

@@ -54,15 +54,15 @@ export const TopBar: React.FC = () => {
   };
 
   return (
-    <div className="bg-brandDark text-[11px] text-white/75 py-2 px-4 border-b border-white/10 select-none">
-      <div className="max-w-site mx-auto flex flex-col md:flex-row items-center justify-between gap-2 text-center md:text-left">
-        <div className="flex items-center gap-1.5 font-medium">
+    <div className="bg-brandDark text-[10px] sm:text-[11px] text-white/75 py-1.5 sm:py-2 px-3 sm:px-4 border-b border-white/10 select-none w-full">
+      <div className="max-w-site mx-auto flex flex-col md:flex-row items-center justify-between gap-1 sm:gap-2 text-center md:text-left">
+        <div className="flex items-center justify-center gap-1.5 font-medium flex-wrap">
           <span>📦</span>
           <span>{announcementText}</span>
         </div>
 
         {flashSaleActive && promoCode && (
-          <div className="flex items-center gap-1.5 font-medium text-brandAccent-mid">
+          <div className="flex items-center justify-center gap-1.5 font-medium text-brandAccent-mid flex-wrap">
             <span>🎉</span>
             <span>
               Use code{' '}
@@ -84,7 +84,7 @@ export const TopBar: React.FC = () => {
           </div>
         )}
 
-        <div className="flex items-center gap-3 font-mono text-[10px] text-white/60">
+        <div className="flex items-center justify-center gap-2 sm:gap-3 font-mono text-[10px] text-white/60 flex-wrap">
           <Link href="/track-order" className="hover:text-white transition-colors underline underline-offset-2">
             Track Order
           </Link>

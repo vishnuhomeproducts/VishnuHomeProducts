@@ -69,16 +69,16 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-brandBorder shadow-sm">
-      <div className="max-w-site mx-auto px-4 h-16 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-50 bg-white border-b border-brandBorder shadow-sm w-full">
+      <div className="max-w-site mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Brand Logo */}
-        <Link href="/" className="flex items-center gap-2 shrink-0 group">
+        <Link href="/" className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0 group">
           <img
             src="/logo.png"
             alt="VISHNU"
-            className="h-7 md:h-8 w-auto object-contain transition-transform group-hover:scale-105"
+            className="h-6 sm:h-7 md:h-8 w-auto object-contain transition-transform group-hover:scale-105"
           />
-          <div className="border border-brandText text-brandText font-bold text-[10px] md:text-xs px-2 py-0.5 rounded uppercase tracking-wider">
+          <div className="hidden min-[400px]:block border border-brandText text-brandText font-bold text-[10px] md:text-xs px-1.5 sm:px-2 py-0.5 rounded uppercase tracking-wider whitespace-nowrap">
             Home Products
           </div>
         </Link>
@@ -188,14 +188,14 @@ export const Navbar: React.FC = () => {
         </nav>
 
         {/* Right Actions: Wishlist, Cart, User / Login */}
-        <div className="flex items-center gap-2 md:gap-3 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 md:gap-3 shrink-0">
           {/* Wishlist Link */}
           <Link
             href="/account?tab=wishlist"
-            className="relative p-2 text-brandText hover:text-brandAccent hover:bg-brandBg rounded-full transition-colors"
+            className="relative p-1.5 sm:p-2 text-brandText hover:text-brandAccent hover:bg-brandBg rounded-full transition-colors"
             title="Wishlist"
           >
-            <Heart className="w-5 h-5" />
+            <Heart className="w-4 h-4 sm:w-5 sm:h-5" />
             {wishlistCount > 0 && (
               <span className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-brandAccent text-white text-[10px] font-bold flex items-center justify-center">
                 {wishlistCount}
@@ -206,10 +206,10 @@ export const Navbar: React.FC = () => {
           {/* Cart Button */}
           <button
             onClick={openDrawer}
-            className="relative p-2 text-brandText hover:text-brandAccent hover:bg-brandBg rounded-full transition-colors"
+            className="relative p-1.5 sm:p-2 text-brandText hover:text-brandAccent hover:bg-brandBg rounded-full transition-colors"
             title="Shopping Cart"
           >
-            <ShoppingBag className="w-5 h-5" />
+            <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
             {cartCount > 0 && (
               <span className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-brandRed text-white text-[10px] font-bold flex items-center justify-center animate-pulse">
                 {cartCount}
@@ -221,7 +221,7 @@ export const Navbar: React.FC = () => {
           {isAuthenticated ? (
             <Link
               href="/account"
-              className="flex items-center gap-1.5 pl-2 pr-3 py-1.5 text-xs font-medium text-brandText bg-brandBg border border-brandBorder rounded-full hover:border-brandAccent transition-colors"
+              className="flex items-center gap-1.5 pl-1.5 pr-2 sm:pl-2 sm:pr-3 py-1 sm:py-1.5 text-xs font-medium text-brandText bg-brandBg border border-brandBorder rounded-full hover:border-brandAccent transition-colors"
             >
               <div className="w-5 h-5 rounded-full bg-brandAccent text-white flex items-center justify-center text-[10px] font-bold">
                 {user?.name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}
@@ -233,7 +233,7 @@ export const Navbar: React.FC = () => {
           ) : (
             <Link
               href="/auth/login"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-brandAccent text-white rounded-button hover:bg-brandAccent-mid transition-all shadow-sm"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold bg-brandAccent text-white rounded-button hover:bg-brandAccent-mid transition-all shadow-sm whitespace-nowrap"
             >
               <User className="w-3.5 h-3.5" />
               <span>Sign In</span>
@@ -243,7 +243,7 @@ export const Navbar: React.FC = () => {
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-brandText hover:bg-brandBg rounded-button"
+            className="md:hidden p-1.5 sm:p-2 text-brandText hover:bg-brandBg rounded-button"
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

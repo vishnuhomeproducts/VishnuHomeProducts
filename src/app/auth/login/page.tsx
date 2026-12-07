@@ -103,19 +103,19 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="py-12 bg-brandBg min-h-screen flex items-center justify-center px-4">
-      <div className="w-full max-w-4xl bg-white rounded-3xl border border-brandBorder shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        {/* Left Heritage Showcase Panel (5 cols) */}
-        <div className="lg:col-span-5 bg-gradient-to-br from-[#190d0c] via-[#331113] to-[#591318] text-white p-8 flex flex-col justify-between relative overflow-hidden">
+    <div className="py-5 sm:py-12 bg-brandBg min-h-screen flex items-start lg:items-center justify-center px-3 sm:px-4">
+      <div className="w-full max-w-4xl bg-white rounded-2xl sm:rounded-3xl border border-brandBorder shadow-xl sm:shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        {/* Left Heritage Showcase Panel (5 cols on desktop; compact summary below form on mobile) */}
+        <div className="order-2 lg:order-1 lg:col-span-5 bg-gradient-to-br from-[#190d0c] via-[#331113] to-[#591318] text-white p-5 sm:p-8 flex flex-col justify-between relative overflow-hidden">
           <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-brandRed/30 blur-3xl pointer-events-none" />
 
-          <div className="space-y-6 relative z-10">
+          <div className="space-y-4 sm:space-y-6 relative z-10">
             <Link href="/" className="inline-flex items-center gap-2 group">
-              <div className="w-10 h-10 rounded-2xl bg-white text-brandRed font-black text-xl flex items-center justify-center tracking-tighter shadow-lg group-hover:scale-105 transition-transform">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white text-brandRed font-black text-lg sm:text-xl flex items-center justify-center tracking-tighter shadow-lg group-hover:scale-105 transition-transform">
                 V
               </div>
               <div>
-                <div className="text-white font-black text-base tracking-tight leading-tight">
+                <div className="text-white font-black text-sm sm:text-base tracking-tight leading-tight">
                   VISHNU
                 </div>
                 <div className="text-[10px] text-white/70 font-semibold uppercase tracking-wider">
@@ -124,12 +124,12 @@ export default function LoginPage() {
               </div>
             </Link>
 
-            <div className="space-y-2 pt-4">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 text-amber-300 border border-white/10">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Pure Wood-Pressed & Sun-Dried</span>
+            <div className="space-y-2 pt-1 sm:pt-4">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-white/10 text-amber-300 border border-white/10">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <span>Pure Wood-Pressed &amp; Sun-Dried</span>
               </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold leading-tight">
+              <h2 className="font-display text-xl sm:text-2xl lg:text-3xl font-bold leading-tight">
                 Authentic flavours, straight from our home to yours.
               </h2>
               <p className="text-xs text-white/80 leading-relaxed">
@@ -138,10 +138,10 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div className="pt-8 space-y-3 relative z-10 text-xs">
+          <div className="pt-5 sm:pt-8 space-y-2.5 sm:space-y-3 relative z-10 text-xs">
             <div className="flex items-center gap-2.5 text-white/90">
               <Truck className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>Pan-India Surface & Express Delivery</span>
+              <span>Pan-India Surface &amp; Express Delivery</span>
             </div>
             <div className="flex items-center gap-2.5 text-white/90">
               <Gift className="w-4 h-4 text-rose-400 shrink-0" />
@@ -154,8 +154,8 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Right Sign-In Form Panel (7 cols) */}
-        <div className="lg:col-span-7 p-7 sm:p-10 space-y-5">
+        {/* Right Sign-In Form Panel (7 cols; shown FIRST on mobile phones) */}
+        <div className="order-1 lg:order-2 lg:col-span-7 p-5 sm:p-8 lg:p-10 space-y-4 sm:space-y-5">
           <div>
             <h1 className="font-display text-2xl font-bold text-brandText">
               Welcome Back

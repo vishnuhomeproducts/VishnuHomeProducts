@@ -22,8 +22,8 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="py-14 bg-brandBg min-h-screen flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white p-8 rounded-2xl border border-brandBorder shadow-xl space-y-6">
+    <div className="py-8 sm:py-14 bg-brandBg min-h-screen flex items-center justify-center px-3 sm:px-4">
+      <div className="w-full max-w-md bg-white p-5 sm:p-8 rounded-2xl border border-brandBorder shadow-xl space-y-6">
         
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-2 group">
