@@ -17,10 +17,11 @@ const WhatsAppFloat = dynamic(
   () => import('./WhatsAppFloat').then((mod) => mod.WhatsAppFloat),
   { ssr: false }
 );
-const RecentOrderToast = dynamic(
-  () => import('./RecentOrderToast').then((mod) => mod.RecentOrderToast),
-  { ssr: false }
-);
+// Temporarily disabled recent order popup — uncomment to re-enable later
+// const RecentOrderToast = dynamic(
+//   () => import('./RecentOrderToast').then((mod) => mod.RecentOrderToast),
+//   { ssr: false }
+// );
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
@@ -108,7 +109,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <Footer />
       <CartDrawer />
       <WhatsAppFloat />
-      <RecentOrderToast />
+      {/* <RecentOrderToast /> */}
     </>
   );
 };
