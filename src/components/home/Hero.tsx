@@ -54,7 +54,7 @@ export const Hero: React.FC = () => {
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <Link
                 href="/shop"
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-button bg-gradient-to-r from-[#dc2626] to-[#b91c1c] hover:from-[#ef4444] hover:to-[#dc2626] text-white font-bold text-sm shadow-xl shadow-red-950/50 border border-red-400/30 transition-all active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-button bg-gradient-to-r from-[#dc2626] to-[#b91c1c] hover:from-[#ef4444] hover:to-[#dc2626] text-white font-bold text-sm shadow-xl shadow-red-950/50 border border-red-400/30 transition-all active:scale-[0.98]"
               >
                 <span>Explore Full Store</span>
                 <ArrowRight className="w-4 h-4" />
@@ -62,22 +62,22 @@ export const Hero: React.FC = () => {
 
               <Link
                 href="/combos"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-button bg-white/10 hover:bg-white/20 backdrop-blur-md border border-amber-300/40 text-amber-200 font-bold text-sm transition-all"
+                className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-button bg-brandBg hover:bg-brandAccent-light border-2 border-brandRed text-brandRed font-bold text-sm shadow-md transition-all active:scale-[0.98]"
               >
-                <Gift className="w-4 h-4 text-amber-300" />
+                <Gift className="w-4 h-4 text-brandRed shrink-0" />
                 <span>Build Custom Combo (Save 15%)</span>
               </Link>
             </div>
 
-            {/* Trust & Heritage Stats Row */}
-            <div className="pt-6 border-t border-white/15 grid grid-cols-3 gap-4 max-w-lg">
+            {/* Authentic Vishnu Home Products Catalog Highlights */}
+            <div className="pt-5 border-t border-white/15 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 max-w-2xl">
               <div className="flex items-start gap-2.5">
                 <div className="p-2 rounded-lg bg-red-500/20 border border-red-400/30 text-amber-300 shrink-0 mt-0.5">
                   <Flame className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="text-lg md:text-xl font-extrabold text-white font-price">50+</div>
-                  <div className="text-[11px] text-white/65 font-medium">Coastal Recipes</div>
+                  <div className="text-xs sm:text-sm font-bold text-white leading-snug">Pickles &amp; Thokkus</div>
+                  <div className="text-[11px] text-white/70 leading-snug mt-0.5">Avakaya, Tomato &amp; Country Garlic</div>
                 </div>
               </div>
 
@@ -86,8 +86,8 @@ export const Hero: React.FC = () => {
                   <Award className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="text-lg md:text-xl font-extrabold text-white font-price">4.9 ★</div>
-                  <div className="text-[11px] text-white/65 font-medium">2,500+ Families</div>
+                  <div className="text-xs sm:text-sm font-bold text-white leading-snug">Spices &amp; Dry Fish</div>
+                  <div className="text-[11px] text-white/70 leading-snug mt-0.5">Byadgi Chilli &amp; Sun-Dried Mackerel</div>
                 </div>
               </div>
 
@@ -96,8 +96,8 @@ export const Hero: React.FC = () => {
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="text-lg md:text-xl font-extrabold text-amber-300 font-price">100%</div>
-                  <div className="text-[11px] text-white/65 font-medium">Wood-Pressed Oil</div>
+                  <div className="text-xs sm:text-sm font-bold text-white leading-snug">Wood-Pressed Oils</div>
+                  <div className="text-[11px] text-white/70 leading-snug mt-0.5">Zero Preservatives · FSSAI Certified</div>
                 </div>
               </div>
             </div>
@@ -105,16 +105,16 @@ export const Hero: React.FC = () => {
 
           {/* Right Column (5 cols) - Showcase Card with Live 1-Click Add */}
           <div className="lg:col-span-5">
-            <div className="bg-white/95 backdrop-blur-xl p-5 sm:p-6 rounded-3xl border border-amber-200/60 shadow-2xl text-brandText space-y-4 relative">
+            <div className="bg-white/95 backdrop-blur-xl p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-amber-200/60 shadow-2xl text-brandText space-y-4 relative">
               {/* Top Ribbon */}
-              <div className="flex items-center justify-between pb-3 border-b border-brandBorder">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-brandRed animate-ping" />
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-brandText">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-brandBorder">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-brandRed animate-ping shrink-0" />
+                  <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-brandText">
                     🔥 Today&apos;s Fresh Kitchen Batch
                   </span>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-brandGreen border border-emerald-200 text-[10px] font-bold">
+                <span className="px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-50 text-brandGreen border border-emerald-200 text-[10px] font-bold whitespace-nowrap shrink-0">
                   Ready to Ship
                 </span>
               </div>
@@ -126,37 +126,36 @@ export const Hero: React.FC = () => {
                   return (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-[#fffaf5] to-white border border-brandBorder hover:border-brandRed/50 hover:shadow-md transition-all group"
+                      className="flex items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-2xl bg-gradient-to-r from-[#fffaf5] to-white border border-brandBorder hover:border-brandRed/50 hover:shadow-md transition-all group"
                     >
                       <Link
                         href={`/product/${item.slug}`}
-                        className="flex items-center gap-3.5 min-w-0 flex-1"
+                        className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1"
                       >
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#fff0ed] to-[#fde2de] border border-red-200/60 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform shrink-0 shadow-xs">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-[#fff0ed] to-[#fde2de] border border-red-200/60 flex items-center justify-center text-xl sm:text-2xl group-hover:scale-110 transition-transform shrink-0 shadow-xs">
                           {item.emoji || '🫙'}
                         </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <h4 className="text-xs font-bold text-brandText group-hover:text-brandRed transition-colors truncate">
-                              {item.name}
-                            </h4>
+                        <div className="min-w-0 flex-1">
+                          <h4 className="text-xs sm:text-[13px] font-bold text-brandText group-hover:text-brandRed transition-colors leading-snug">
+                            {item.name}
+                          </h4>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-brandText2 font-medium">
+                            <span>{sz.label}</span>
+                            <span>•</span>
+                            <strong className="text-brandRed font-price text-xs">
+                              {formatINR(sz.price)}
+                            </strong>
+                            {sz.mrp > sz.price && (
+                              <span className="text-[10px] text-brandText3 line-through font-price">
+                                {formatINR(sz.mrp)}
+                              </span>
+                            )}
                             {disc > 0 && (
                               <span className="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-red-50 text-brandRed border border-red-200 shrink-0">
                                 {disc}% OFF
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-brandText2 mt-0.5 font-medium">
-                            Jar of {sz.label} •{' '}
-                            <strong className="text-brandRed font-price text-xs">
-                              {formatINR(sz.price)}
-                            </strong>
-                            {sz.mrp > sz.price && (
-                              <span className="text-[10px] text-brandText3 line-through ml-1 font-price">
-                                {formatINR(sz.mrp)}
-                              </span>
-                            )}
-                          </p>
                         </div>
                       </Link>
 
@@ -174,7 +173,7 @@ export const Hero: React.FC = () => {
                             qty: 1,
                           })
                         }
-                        className="px-3 py-2 rounded-xl bg-brandRed hover:bg-brandAccent-dark text-white font-bold text-xs inline-flex items-center gap-1 shrink-0 shadow-sm transition-all active:scale-95"
+                        className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-brandRed hover:bg-brandAccent-dark text-white font-bold text-[11px] sm:text-xs inline-flex items-center gap-1 shrink-0 shadow-sm transition-all active:scale-95"
                       >
                         <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>Add</span>

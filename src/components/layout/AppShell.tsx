@@ -3,7 +3,8 @@
 import React, { useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { TopBar } from './TopBar';
+// Temporarily disabled TopBar promo banner — uncomment to re-enable later
+// import { TopBar } from './TopBar';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { useCart } from '@/hooks/useCart';
@@ -97,13 +98,30 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     return () => clearInterval(interval);
   }, [pathname, isAdmin]);
 
+  // Keep store settings (delivery fees, threshold, COD toggle) synced cleanly even while TopBar is commented out
+  useEffect(() => {
+    if (isAdmin || typeof window === 'undefined') return;
+    fetch('/api/settings')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.settings) {
+          useCart.getState().syncStoreSettings({
+            freeShippingThreshold: data.settings.freeShippingThreshold,
+            standardDeliveryFee: data.settings.standardDeliveryFee,
+            codEnabled: data.settings.codEnabled,
+          });
+        }
+      })
+      .catch(() => {});
+  }, [isAdmin]);
+
   if (isAdmin) {
     return <main className="flex-1">{children}</main>;
   }
 
   return (
     <>
-      <TopBar />
+      {/* <TopBar /> */}
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />
