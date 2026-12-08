@@ -441,12 +441,16 @@ export const OtherViews: React.FC<OtherViewsProps> = ({ tab }) => {
   // ================= CATEGORIES VIEW =================
   if (tab === 'categories') {
     const categoryGroups = [
-      { name: 'Pickles & Thokkus', icon: '🥭', match: 'pickle' },
+      { name: 'Pickles & Thokkus', icon: '🥒', match: 'pickle' },
+      { name: 'Snacks & Savouries', icon: '🥨', match: 'snacks' },
+      { name: 'Sweets & Festive', icon: '🍬', match: 'sweet' },
       { name: 'Spices & Masalas', icon: '🌶️', match: 'spice' },
       { name: 'Dry Fish', icon: '🐟', match: 'fish' },
-      { name: 'Wellness', icon: '🪔', match: 'wellness' },
-      { name: 'Sweets & Festive', icon: '🍬', match: 'sweet' },
-      { name: 'Rice & Grains', icon: '🌾', match: 'rice' },
+      { name: 'Ghee & Oils', icon: '🫒', match: 'ghee' },
+      { name: 'Rice & Grains', icon: '🍚', match: 'rice' },
+      { name: 'Dry Fruits & Nuts', icon: '🥜', match: 'dry fruits' },
+      { name: 'Wellness', icon: '🌿', match: 'wellness' },
+      { name: 'Cookware & Pooja', icon: '🪔', match: 'cookware' },
     ];
 
     return (
@@ -456,7 +460,7 @@ export const OtherViews: React.FC<OtherViewsProps> = ({ tab }) => {
             Product Categories &amp; Storefront Collections
           </h3>
           <p className="text-xs text-brandText2">
-            All 6 live storefront category collections synced with the catalog ({products.length} total active products)
+            All {categoryGroups.length} live storefront category collections synced with the catalog ({products.length} total active products)
           </p>
         </div>
 

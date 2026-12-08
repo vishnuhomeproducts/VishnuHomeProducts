@@ -13,6 +13,8 @@ import { formatINR } from '@/lib/utils';
 const QUICK_LINKS = [
   { name: 'All', href: '/shop' },
   { name: 'Pickles', href: '/shop?category=Pickles+%26+Thokkus' },
+  { name: 'Snacks', href: '/shop?category=Snacks+%26+Savouries' },
+  { name: 'Sweets', href: '/shop?category=Sweets+%26+Festive' },
   { name: 'Spices', href: '/shop?category=Spices+%26+Masalas' },
   { name: 'Dry Fish', href: '/shop?category=Dry+Fish' },
   { name: 'Combos 🎁', href: '/combos' },

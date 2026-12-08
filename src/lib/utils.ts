@@ -92,17 +92,22 @@ export function getProductCulinaryProfile(product: {
   const cat = (product.category || '').toLowerCase();
   const ing = (product.ingredients || '').toLowerCase();
 
-  if (cat.includes('wellness') || name.includes('oil') || name.includes('hair')) {
-    return {
-      spiceLabel: 'Non-Spicy',
-      chilies: 0,
-      dietary: 'Ayurvedic Herbal',
-      noOnionGarlic: true,
-      pairings: ['Scalp Massage', 'Overnight Care', 'Daily Hair Nourishment'],
-    };
-  }
-
-  if (cat.includes('fish') || name.includes('mackerel') || name.includes('shrimp') || name.includes('anchovy') || name.includes('sardine')) {
+  if (
+    cat.includes('fish') ||
+    name.includes('mackerel') ||
+    name.includes('shrimp') ||
+    name.includes('anchovy') ||
+    name.includes('sardine') ||
+    name.includes('prawn') ||
+    name.includes('yetti') ||
+    name.includes('shark') ||
+    name.includes('balyar') ||
+    name.includes('stingray') ||
+    name.includes('thorake') ||
+    name.includes('solefish') ||
+    name.includes('kurchi') ||
+    name.includes('bangude')
+  ) {
     return {
       spiceLabel: 'Fiery Coastal',
       chilies: 3,
@@ -112,7 +117,38 @@ export function getProductCulinaryProfile(product: {
     };
   }
 
-  if (cat.includes('sweet') || cat.includes('rice') || name.includes('poha') || name.includes('avalakki') || name.includes('laddu') || name.includes('halwa')) {
+  if (
+    cat.includes('wellness') ||
+    cat.includes('cookware') ||
+    name.includes('hair oil') ||
+    name.includes('thaila') ||
+    name.includes('neem oil') ||
+    name.includes('castor oil') ||
+    name.includes('pongamia')
+  ) {
+    return {
+      spiceLabel: 'Non-Spicy',
+      chilies: 0,
+      dietary: 'Ayurvedic Herbal',
+      noOnionGarlic: true,
+      pairings: ['Daily Home Use', 'Traditional Care', 'Mangalore Kitchen Staple'],
+    };
+  }
+
+  if (
+    cat.includes('ghee') ||
+    cat.includes('dry fruits') ||
+    cat.includes('sweet') ||
+    cat.includes('rice') ||
+    name.includes('poha') ||
+    name.includes('avalakki') ||
+    name.includes('laddu') ||
+    name.includes('ladoo') ||
+    name.includes('halwa') ||
+    name.includes('holige') ||
+    name.includes('mysore pak') ||
+    name.includes('saat')
+  ) {
     return {
       spiceLabel: 'Mild & Aromatic',
       chilies: 0,

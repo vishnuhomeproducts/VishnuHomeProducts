@@ -590,10 +590,15 @@ export const InventoryView: React.FC = () => {
             >
               <option value="all">All Categories ({products.length})</option>
               <option value="pickles">Pickles &amp; Thokkus</option>
+              <option value="snacks">Snacks &amp; Savouries</option>
+              <option value="sweets">Sweets &amp; Festive</option>
               <option value="spices">Spices &amp; Masalas</option>
               <option value="dry fish">Dry Fish</option>
-              <option value="sweets">Traditional Sweets</option>
-              <option value="wellness">Wellness &amp; Oils</option>
+              <option value="ghee & oils">Ghee &amp; Oils</option>
+              <option value="rice & grains">Rice &amp; Grains</option>
+              <option value="dry fruits">Dry Fruits &amp; Nuts</option>
+              <option value="wellness">Wellness</option>
+              <option value="cookware">Cookware &amp; Pooja</option>
             </select>
 
             {/* Stock & Badge Quick Filter Pills */}
@@ -895,11 +900,16 @@ export const InventoryView: React.FC = () => {
                     onChange={(e) => setFormCategory(e.target.value)}
                     className="w-full px-3 py-2 clay-inset text-brandText focus:outline-none"
                   >
-                    <option value="Pickles & Thokkus">Pickles & Thokkus</option>
-                    <option value="Spices & Masalas">Spices & Masalas</option>
+                    <option value="Pickles & Thokkus">Pickles &amp; Thokkus</option>
+                    <option value="Snacks & Savouries">Snacks &amp; Savouries</option>
+                    <option value="Sweets & Festive">Sweets &amp; Festive</option>
+                    <option value="Spices & Masalas">Spices &amp; Masalas</option>
                     <option value="Dry Fish">Dry Fish</option>
-                    <option value="Traditional Sweets">Traditional Sweets</option>
-                    <option value="Wellness & Oils">Wellness & Oils</option>
+                    <option value="Ghee & Oils">Ghee &amp; Oils</option>
+                    <option value="Rice & Grains">Rice &amp; Grains</option>
+                    <option value="Dry Fruits & Nuts">Dry Fruits &amp; Nuts</option>
+                    <option value="Wellness">Wellness</option>
+                    <option value="Cookware & Pooja">Cookware &amp; Pooja</option>
                   </select>
                 </div>
 

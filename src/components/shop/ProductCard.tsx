@@ -169,25 +169,35 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             {/* Size Pills / Selection — fixed min-height for uniform card sizes */}
             <div className="min-h-[42px] sm:min-h-[28px] mb-2 sm:mb-3 flex flex-wrap items-start content-start gap-1 sm:gap-1.5">
               {product.sizes && product.sizes.length > 1 ? (
-                product.sizes.map((s, idx) => (
-                  <button
-                    key={s.label}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setSelectedSizeIndex(idx);
-                    }}
-                    className={`text-[9px] sm:text-[10px] font-bold px-2 sm:px-2.5 py-0.5 rounded-md border transition-all ${
-                      selectedSizeIndex === idx
-                        ? 'bg-brandRed text-white border-brandRed shadow-xs'
-                        : 'bg-brandBg text-brandText2 border-brandBorder hover:border-brandRed/50'
-                    }`}
-                  >
-                    {s.label}
-                  </button>
-                ))
+                <>
+                  {product.sizes.slice(0, 3).map((s, idx) => (
+                    <button
+                      key={s.label}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setSelectedSizeIndex(idx);
+                      }}
+                      className={`text-[9px] sm:text-[10px] font-bold px-2 sm:px-2.5 py-0.5 rounded-md border transition-all max-w-full truncate ${
+                        selectedSizeIndex === idx
+                          ? 'bg-brandRed text-white border-brandRed shadow-xs'
+                          : 'bg-brandBg text-brandText2 border-brandBorder hover:border-brandRed/50'
+                      }`}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                  {product.sizes.length > 3 && (
+                    <Link
+                      href={`/product/${product.slug}`}
+                      className="text-[9px] sm:text-[10px] font-semibold px-1.5 py-0.5 text-brandRed hover:underline"
+                    >
+                      +{product.sizes.length - 3} more
+                    </Link>
+                  )}
+                </>
               ) : (
-                <div className="text-[10px] sm:text-[11px] text-brandText3 font-medium py-0.5">
-                  Jar Size: <strong className="text-brandText2">{currentSize.label}</strong>
+                <div className="text-[10px] sm:text-[11px] text-brandText3 font-medium py-0.5 truncate max-w-full">
+                  Pack: <strong className="text-brandText2">{currentSize.label}</strong>
                 </div>
               )}
             </div>

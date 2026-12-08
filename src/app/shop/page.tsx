@@ -20,7 +20,7 @@ function ShopContent() {
 
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [dietaryFilter, setDietaryFilter] = useState<DietaryFilter>('all');
-  const [maxPrice, setMaxPrice] = useState<number>(600);
+  const [maxPrice, setMaxPrice] = useState<number>(3500);
   const [inStockOnly, setInStockOnly] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<SortOption>('popular');
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -32,7 +32,7 @@ function ShopContent() {
     setCurrentPage(1);
   }, [initialCategory]);
 
-  const itemsPerPage = 8;
+  const itemsPerPage = 16;
 
   // Filter and Sort Logic
   const filteredProducts = useMemo(() => {
@@ -93,12 +93,12 @@ function ShopContent() {
   );
 
   const isFiltersActive =
-    selectedCategory !== 'all' || dietaryFilter !== 'all' || maxPrice < 600 || inStockOnly || !!searchQuery;
+    selectedCategory !== 'all' || dietaryFilter !== 'all' || maxPrice < 3500 || inStockOnly || !!searchQuery;
 
   const handleResetFilters = () => {
     setSelectedCategory('all');
     setDietaryFilter('all');
-    setMaxPrice(600);
+    setMaxPrice(3500);
     setInStockOnly(false);
     setSortBy('popular');
     setCurrentPage(1);
