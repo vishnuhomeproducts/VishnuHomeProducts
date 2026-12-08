@@ -237,7 +237,7 @@ export async function POST(req: Request, { params }: { params: { slug: string[] 
           },
           60 * 60 * 12
         );
-        const res = NextResponse.json({ authenticated: true });
+        const res = NextResponse.json({ authenticated: true, token });
         res.cookies.set(ADMIN_COOKIE_NAME, token, {
           httpOnly: true,
           sameSite: 'lax',

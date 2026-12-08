@@ -111,15 +111,24 @@ export function getCookieFromRequest(req: Request, cookieName: string): string |
   return null;
 }
 
+export function getBearerTokenFromRequest(req: Request): string | null {
+  const auth = req.headers.get('authorization') || req.headers.get('Authorization') || '';
+  if (auth.toLowerCase().startsWith('bearer ')) {
+    const token = auth.slice(7).trim();
+    return token || null;
+  }
+  return null;
+}
+
 export function verifyCustomerSession(req: Request): SessionPayload | null {
-  const token = getCookieFromRequest(req, CUSTOMER_COOKIE_NAME);
+  const token = getBearerTokenFromRequest(req) || getCookieFromRequest(req, CUSTOMER_COOKIE_NAME);
   const payload = verifySessionToken(token);
   if (payload && payload.role === 'customer') return payload;
   return null;
 }
 
 export function verifyAdminSession(req: Request): SessionPayload | null {
-  const token = getCookieFromRequest(req, ADMIN_COOKIE_NAME);
+  const token = getBearerTokenFromRequest(req) || getCookieFromRequest(req, ADMIN_COOKIE_NAME);
   const payload = verifySessionToken(token);
   if (payload && payload.role === 'admin') return payload;
   return null;

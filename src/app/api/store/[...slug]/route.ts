@@ -250,6 +250,7 @@ export async function POST(
           name: result.user.name,
           phone: result.user.phone,
         },
+        token,
       });
       res.cookies.set(CUSTOMER_COOKIE_NAME, token, {
         httpOnly: true,
@@ -289,6 +290,7 @@ export async function POST(
           name: result.user.name,
           phone: result.user.phone,
         },
+        token,
       });
       res.cookies.set(CUSTOMER_COOKIE_NAME, token, {
         httpOnly: true,
@@ -325,6 +327,7 @@ export async function POST(
           name: result.user.name,
           phone: result.user.phone,
         },
+        token,
       });
       res.cookies.set(CUSTOMER_COOKIE_NAME, token, {
         httpOnly: true,
