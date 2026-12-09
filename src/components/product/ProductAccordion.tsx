@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ChevronDown, Sparkles, Utensils, ShieldCheck, Truck } from 'lucide-react';
+import { ChevronDown, Sparkles, Utensils, ShieldCheck } from 'lucide-react';
 import { Product } from '@/types';
 
 interface ProductAccordionProps {
@@ -30,12 +30,6 @@ export const ProductAccordion: React.FC<ProductAccordionProps> = ({ product }) =
       content:
         product.storage ||
         'Best before 12 months from date of manufacture. Store in a cool, dry place. Use a clean and dry spoon for every use.',
-    },
-    {
-      title: 'Shipping & Easy Returns',
-      icon: <Truck className="w-4 h-4 text-brandAccent" />,
-      content:
-        'Dispatched in 24–48 hours via premium express couriers. Standard delivery arrives in 3–5 business days across India. 7-day hassle-free return or replacement if damaged in transit.',
     },
   ];
 

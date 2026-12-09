@@ -354,10 +354,10 @@ export const CartDrawer: React.FC = () => {
                 <div className="flex justify-between text-brandText2">
                   <span>Delivery</span>
                   <span>
-                    {deliveryFee === 0 ? (
+                    {subtotal >= freeShippingThreshold ? (
                       <span className="text-brandGreen font-bold">FREE</span>
                     ) : (
-                      formatINR(deliveryFee)
+                      <span className="text-brandText3 font-medium">Calculated at checkout</span>
                     )}
                   </span>
                 </div>
@@ -369,7 +369,9 @@ export const CartDrawer: React.FC = () => {
                 )}
                 <div className="flex justify-between text-sm font-bold text-brandText pt-1 border-t border-brandBorder">
                   <span>Estimated Total</span>
-                  <span className="text-brandAccent">{formatINR(total)}</span>
+                  <span className="text-brandAccent">
+                    {formatINR(subtotal >= freeShippingThreshold ? total : Math.max(0, subtotal - discount))}
+                  </span>
                 </div>
               </div>
 

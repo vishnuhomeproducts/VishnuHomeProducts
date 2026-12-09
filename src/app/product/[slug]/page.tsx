@@ -31,7 +31,6 @@ import {
   calculateTieredUnitPrice,
   DEFAULT_TIERED_SLABS,
   getProductCulinaryProfile,
-  getProductNutritionFacts,
 } from '@/lib/utils';
 import { useCart } from '@/hooks/useCart';
 
@@ -101,7 +100,6 @@ export default function ProductDetailPage() {
   const discountPercent = calculateDiscountPercent(selectedSize.mrp, effectiveUnitPrice);
   const wishlisted = isInWishlist(currentProduct.id);
   const culinary = getProductCulinaryProfile(currentProduct);
-  const nutrition = getProductNutritionFacts(currentProduct);
 
   // Related products from same category or general catalog
   const relatedProducts = products
@@ -612,7 +610,7 @@ export default function ProductDetailPage() {
               )}
             </div>
 
-            {/* Google Shopping & Merchant Transparency Block */}
+            {/* Product SKU & Food Safety Info */}
             <div className="p-3.5 rounded-xl bg-white border border-brandBorder grid grid-cols-2 gap-2.5 text-[11px]">
               <div className="space-y-0.5">
                 <span className="text-brandText3 uppercase font-bold text-[10px]">SKU / MPN</span>
@@ -621,22 +619,6 @@ export default function ProductDetailPage() {
               <div className="space-y-0.5">
                 <span className="text-brandText3 uppercase font-bold text-[10px]">Food Safety</span>
                 <div className="font-semibold text-emerald-700">FSSAI: 21223181000014</div>
-              </div>
-              <div className="space-y-0.5">
-                <span className="text-brandText3 uppercase font-bold text-[10px]">Shipping SLA</span>
-                <div>
-                  <Link href="/shipping-policy" className="font-semibold text-brandAccent hover:underline">
-                    2–5 Days • Free ₹499+ →
-                  </Link>
-                </div>
-              </div>
-              <div className="space-y-0.5">
-                <span className="text-brandText3 uppercase font-bold text-[10px]">Returns & Refunds</span>
-                <div>
-                  <Link href="/return-refund-policy" className="font-semibold text-brandAccent hover:underline">
-                    7-Day Free Replacement →
-                  </Link>
-                </div>
               </div>
             </div>
 
@@ -702,51 +684,7 @@ export default function ProductDetailPage() {
               </div>
             </div>
 
-            {/* Official FSSAI Nutritional Facts (Per 100g) & Batch Freshness Stamp */}
-            <div className="p-4 rounded-xl bg-white border border-brandBorder space-y-3 text-xs">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="font-bold text-brandText uppercase tracking-wider text-[11px]">
-                  🥗 Nutritional Facts (Approx. Per 100g)
-                </span>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-[10px]">
-                  ✓ Cooked This Week • Shelf Life: {nutrition.shelfLife}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 text-center">
-                <div className="p-2 rounded-lg bg-brandBg border border-brandBorder">
-                  <div className="text-[10px] text-brandText3">Energy</div>
-                  <div className="font-bold text-brandText mt-0.5">{nutrition.energyKcal} kcal</div>
-                </div>
-                <div className="p-2 rounded-lg bg-brandBg border border-brandBorder">
-                  <div className="text-[10px] text-brandText3">Protein</div>
-                  <div className="font-bold text-brandText mt-0.5">{nutrition.proteinG}</div>
-                </div>
-                <div className="p-2 rounded-lg bg-brandBg border border-brandBorder">
-                  <div className="text-[10px] text-brandText3">Carbs</div>
-                  <div className="font-bold text-brandText mt-0.5">{nutrition.carbsG}</div>
-                </div>
-                <div className="p-2 rounded-lg bg-brandBg border border-brandBorder">
-                  <div className="text-[10px] text-brandText3">Total Fat</div>
-                  <div className="font-bold text-brandText mt-0.5">{nutrition.totalFatG}</div>
-                </div>
-                <div className="p-2 rounded-lg bg-emerald-50/70 border border-emerald-200 col-span-2 sm:col-span-1">
-                  <div className="text-[10px] text-emerald-800">Trans Fat</div>
-                  <div className="font-bold text-emerald-700 mt-0.5">{nutrition.transFatG}</div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-brandText2 border-t border-dashed border-brandBorder">
-                <span>
-                  <strong>Medium:</strong> {nutrition.oilBase}
-                </span>
-                <span className="text-brandGreen font-semibold">
-                  Preservatives: {nutrition.preservatives}
-                </span>
-              </div>
-            </div>
-
-            {/* Detailed Accordion (Description, Ingredients, Storage, Shipping) */}
+            {/* Detailed Accordion (Description, Ingredients, Storage) */}
             <ProductAccordion product={currentProduct} />
           </div>
         </div>

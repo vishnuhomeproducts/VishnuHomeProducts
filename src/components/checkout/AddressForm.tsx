@@ -11,6 +11,9 @@ import { calculateDeliveryFee } from '@/lib/delivery';
 
 interface AddressFormProps {
   form: UseFormReturn<CheckoutFormData>;
+  step?: 'location' | 'payment';
+  onContinueToPayment?: () => void;
+  onEditLocation?: () => void;
 }
 
 interface SavedAddressEntry {
@@ -22,7 +25,12 @@ interface SavedAddressEntry {
   isDefault?: boolean;
 }
 
-export const AddressForm: React.FC<AddressFormProps> = ({ form }) => {
+export const AddressForm: React.FC<AddressFormProps> = ({
+  form,
+  step = 'location',
+  onContinueToPayment,
+  onEditLocation,
+}) => {
   const {
     register,
     formState: { errors },
@@ -77,9 +85,137 @@ export const AddressForm: React.FC<AddressFormProps> = ({ form }) => {
     ? calculateDeliveryFee(cleanPin, subtotal)
     : null;
 
+  if (step === 'payment') {
+    return (
+      <div className="space-y-6">
+        {/* Confirmed Delivery Location Summary Card */}
+        <div className="bg-white p-5 rounded-card border border-emerald-200 shadow-sm space-y-3">
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-brandBorder">
+            <div className="flex items-center gap-2 text-sm font-bold text-brandText">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>1. Selected Delivery Location</span>
+            </div>
+            {onEditLocation && (
+              <button
+                type="button"
+                onClick={onEditLocation}
+                className="text-xs font-bold text-brandAccent hover:underline"
+              >
+                Change Location
+              </button>
+            )}
+          </div>
+          <div className="text-xs text-brandText2 space-y-1 leading-relaxed">
+            <div className="font-bold text-brandText">
+              {watch('name')} • {watch('phone')}
+            </div>
+            <div>
+              {watch('line1')}
+              {watch('line2') ? `, ${watch('line2')}` : ''}, {watch('city')}, {watch('state')} -{' '}
+              <strong className="text-brandText">{cleanPin}</strong>
+            </div>
+            {deliveryEstimate && (
+              <div className="inline-flex items-center gap-1.5 mt-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold text-[11px]">
+                <Truck className="w-3.5 h-3.5 text-emerald-600" />
+                <span>
+                  {deliveryEstimate.deliveryType === 'BENGALURU_LOCAL'
+                    ? 'Bengaluru Local Express · Est. 24 Hours'
+                    : deliveryEstimate.deliveryType === 'MANGALURU_REGIONAL'
+                    ? 'Coastal / Mangaluru Regional · Est. 1–2 Days'
+                    : deliveryEstimate.deliveryType.startsWith('Free Shipping')
+                    ? 'Free Pan-India Delivery Unlocked'
+                    : 'Pan-India Surface Courier (Delhivery) · Est. 3–5 Days'}
+                  {' • '}
+                  <strong>{deliveryEstimate.fee === 0 ? 'FREE' : `₹${deliveryEstimate.fee}`}</strong>
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Section 2: Payment Method (Unlocked after delivery location is selected) */}
+        <div className="bg-white p-6 rounded-card border border-brandBorder shadow-sm space-y-4">
+          <div className="flex items-center gap-2 pb-3 border-b border-brandBorder font-bold text-sm text-brandText">
+            <CreditCard className="w-4 h-4 text-brandAccent" />
+            <span>2. Select Payment Method</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {/* Razorpay Online */}
+            <label
+              className={`flex items-start gap-3 p-4 rounded-card border cursor-pointer transition-all ${
+                selectedPaymentMethod === 'razorpay'
+                  ? 'border-brandAccent bg-brandAccent-light/40 ring-1 ring-brandAccent'
+                  : 'border-brandBorder bg-white hover:border-brandAccent/40'
+              }`}
+            >
+              <input
+                type="radio"
+                value="razorpay"
+                {...register('paymentMethod')}
+                className="mt-1 text-brandAccent accent-brandAccent"
+              />
+              <div>
+                <div className="flex items-center gap-1.5 font-bold text-xs text-brandText">
+                  <span>Online Payment (Razorpay)</span>
+                  <span className="text-[10px] bg-brandGreen text-white px-1.5 py-0.2 rounded">Recommended</span>
+                </div>
+                <p className="text-[11px] text-brandText2 mt-1">
+                  UPI (GPay / PhonePe / Paytm), Credit &amp; Debit Cards, NetBanking.
+                </p>
+              </div>
+            </label>
+
+            {/* Cash on Delivery (Disabled by default until enabled) */}
+            {codEnabled ? (
+              <label
+                className={`flex items-start gap-3 p-4 rounded-card border cursor-pointer transition-all ${
+                  selectedPaymentMethod === 'cod'
+                    ? 'border-brandAccent bg-brandAccent-light/40 ring-1 ring-brandAccent'
+                    : 'border-brandBorder bg-white hover:border-brandAccent/40'
+                }`}
+              >
+                <input
+                  type="radio"
+                  value="cod"
+                  {...register('paymentMethod')}
+                  className="mt-1 text-brandAccent accent-brandAccent"
+                />
+                <div>
+                  <div className="flex items-center gap-1.5 font-bold text-xs text-brandText">
+                    <Banknote className="w-3.5 h-3.5 text-brandAccent" />
+                    <span>Cash on Delivery (COD)</span>
+                  </div>
+                  <p className="text-[11px] text-brandText2 mt-1">
+                    Pay in cash or UPI QR at your doorstep upon delivery.
+                  </p>
+                </div>
+              </label>
+            ) : (
+              <div className="p-4 rounded-card border border-brandBorder bg-brandBg/80 text-xs text-brandText2 flex items-start gap-2.5 opacity-90">
+                <Banknote className="w-4 h-4 text-brandText3 shrink-0 mt-0.5" />
+                <div>
+                  <div className="flex items-center gap-1.5 font-bold text-brandText">
+                    <span>Cash on Delivery (COD)</span>
+                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                      Not Yet Started
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-brandText3 mt-1 leading-relaxed">
+                    Cash on Delivery is not yet started for online orders. Please pay securely via Prepaid UPI (GPay, PhonePe, Paytm), Cards, or NetBanking powered by Razorpay.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-8">
-      {/* User's Own Saved Address 1-Tap Selector (Zero dummy/hardcoded data) */}
+    <div className="space-y-6">
+      {/* User's Own Saved Address 1-Tap Selector */}
       {savedAddresses.length > 0 && (
         <div className="bg-amber-50/70 p-4 rounded-card border border-amber-200/80 space-y-2.5">
           <div className="text-xs font-bold text-brandText flex items-center justify-between">
@@ -100,54 +236,15 @@ export const AddressForm: React.FC<AddressFormProps> = ({ form }) => {
           </div>
         </div>
       )}
-      
-      {/* Section 1: Contact Information */}
+
+      {/* Section 1: Delivery Location & Address FIRST */}
       <div className="bg-white p-6 rounded-card border border-brandBorder shadow-sm space-y-4">
-        <div className="flex items-center gap-2 pb-3 border-b border-brandBorder font-bold text-sm text-brandText">
-          <Truck className="w-4 h-4 text-brandAccent" />
-          <span>1. Customer & Contact Details</span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="sm:col-span-2">
-            <Input
-              label="Full Name"
-              placeholder="Enter your full name"
-              required
-              {...register('name')}
-              error={errors.name?.message}
-            />
+        <div className="flex items-center justify-between gap-2 pb-3 border-b border-brandBorder">
+          <div className="flex items-center gap-2 font-bold text-sm text-brandText">
+            <MapPin className="w-4 h-4 text-brandAccent" />
+            <span>1. Select Delivery Location</span>
           </div>
-
-          <div>
-            <Input
-              label="Mobile Number (10 Digits)"
-              placeholder="10-digit mobile number"
-              required
-              maxLength={10}
-              {...register('phone')}
-              error={errors.phone?.message}
-            />
-          </div>
-
-          <div>
-            <Input
-              label="Email Address (for order tracking & receipt)"
-              type="email"
-              placeholder="name@example.com"
-              required
-              {...register('email')}
-              error={errors.email?.message}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Section 2: Delivery Address */}
-      <div className="bg-white p-6 rounded-card border border-brandBorder shadow-sm space-y-4">
-        <div className="flex items-center gap-2 pb-3 border-b border-brandBorder font-bold text-sm text-brandText">
-          <MapPin className="w-4 h-4 text-brandAccent" />
-          <span>2. Shipping Address</span>
+          <span className="text-[10px] font-semibold text-brandText3">Required before payment</span>
         </div>
 
         <div className="space-y-4">
@@ -190,7 +287,7 @@ export const AddressForm: React.FC<AddressFormProps> = ({ form }) => {
             <div>
               <Input
                 label="PIN Code (6 digits)"
-                placeholder="e.g. 560054"
+                placeholder="e.g. 575002"
                 maxLength={6}
                 required
                 {...register('pincode')}
@@ -199,7 +296,7 @@ export const AddressForm: React.FC<AddressFormProps> = ({ form }) => {
             </div>
           </div>
 
-          {deliveryEstimate && (
+          {deliveryEstimate ? (
             <div className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -216,6 +313,10 @@ export const AddressForm: React.FC<AddressFormProps> = ({ form }) => {
               <span className="font-bold shrink-0">
                 {deliveryEstimate.fee === 0 ? 'FREE' : `₹${deliveryEstimate.fee}`}
               </span>
+            </div>
+          ) : (
+            <div className="p-3 rounded-lg bg-amber-50/60 border border-amber-200/70 text-[11px] text-amber-900">
+              Enter your 6-digit PIN code above to calculate exact delivery charges for your location before proceeding to checkout.
             </div>
           )}
 
@@ -248,83 +349,57 @@ export const AddressForm: React.FC<AddressFormProps> = ({ form }) => {
         </div>
       </div>
 
-      {/* Section 3: Payment Method */}
+      {/* Section 2: Contact Information */}
       <div className="bg-white p-6 rounded-card border border-brandBorder shadow-sm space-y-4">
         <div className="flex items-center gap-2 pb-3 border-b border-brandBorder font-bold text-sm text-brandText">
-          <CreditCard className="w-4 h-4 text-brandAccent" />
-          <span>3. Select Payment Method</span>
+          <Truck className="w-4 h-4 text-brandAccent" />
+          <span>2. Customer &amp; Contact Details</span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {/* Razorpay Online */}
-          <label
-            className={`flex items-start gap-3 p-4 rounded-card border cursor-pointer transition-all ${
-              selectedPaymentMethod === 'razorpay'
-                ? 'border-brandAccent bg-brandAccent-light/40 ring-1 ring-brandAccent'
-                : 'border-brandBorder bg-white hover:border-brandAccent/40'
-            }`}
-          >
-            <input
-              type="radio"
-              value="razorpay"
-              {...register('paymentMethod')}
-              className="mt-1 text-brandAccent accent-brandAccent"
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="sm:col-span-2">
+            <Input
+              label="Full Name"
+              placeholder="Enter your full name"
+              required
+              {...register('name')}
+              error={errors.name?.message}
             />
-            <div>
-              <div className="flex items-center gap-1.5 font-bold text-xs text-brandText">
-                <span>Online Payment (Razorpay)</span>
-                <span className="text-[10px] bg-brandGreen text-white px-1.5 py-0.2 rounded">Recommended</span>
-              </div>
-              <p className="text-[11px] text-brandText2 mt-1">
-                UPI (GPay / PhonePe / Paytm), Credit & Debit Cards, NetBanking.
-              </p>
-            </div>
-          </label>
+          </div>
 
-          {/* Cash on Delivery (Disabled by default until enabled) */}
-          {codEnabled ? (
-            <label
-              className={`flex items-start gap-3 p-4 rounded-card border cursor-pointer transition-all ${
-                selectedPaymentMethod === 'cod'
-                  ? 'border-brandAccent bg-brandAccent-light/40 ring-1 ring-brandAccent'
-                  : 'border-brandBorder bg-white hover:border-brandAccent/40'
-              }`}
-            >
-              <input
-                type="radio"
-                value="cod"
-                {...register('paymentMethod')}
-                className="mt-1 text-brandAccent accent-brandAccent"
-              />
-              <div>
-                <div className="flex items-center gap-1.5 font-bold text-xs text-brandText">
-                  <Banknote className="w-3.5 h-3.5 text-brandAccent" />
-                  <span>Cash on Delivery (COD)</span>
-                </div>
-                <p className="text-[11px] text-brandText2 mt-1">
-                  Pay in cash or UPI QR at your doorstep upon delivery.
-                </p>
-              </div>
-            </label>
-          ) : (
-            <div className="p-4 rounded-card border border-brandBorder bg-brandBg/80 text-xs text-brandText2 flex items-start gap-2.5 opacity-90">
-              <Banknote className="w-4 h-4 text-brandText3 shrink-0 mt-0.5" />
-              <div>
-                <div className="flex items-center gap-1.5 font-bold text-brandText">
-                  <span>Cash on Delivery (COD)</span>
-                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
-                    Not Yet Started
-                  </span>
-                </div>
-                <p className="text-[11px] text-brandText3 mt-1 leading-relaxed">
-                  Cash on Delivery is not yet started for online orders. Please pay securely via Prepaid UPI (GPay, PhonePe, Paytm), Cards, or NetBanking powered by Razorpay.
-                </p>
-              </div>
-            </div>
-          )}
+          <div>
+            <Input
+              label="Mobile Number (10 Digits)"
+              placeholder="10-digit mobile number"
+              required
+              maxLength={10}
+              {...register('phone')}
+              error={errors.phone?.message}
+            />
+          </div>
+
+          <div>
+            <Input
+              label="Email Address (for order tracking & receipt)"
+              type="email"
+              placeholder="name@example.com"
+              required
+              {...register('email')}
+              error={errors.email?.message}
+            />
+          </div>
         </div>
       </div>
 
+      {onContinueToPayment && (
+        <button
+          type="button"
+          onClick={onContinueToPayment}
+          className="w-full py-3.5 px-6 rounded-button bg-brandAccent hover:bg-brandAccent-mid text-white font-bold text-sm shadow-md transition-all active:scale-[0.99]"
+        >
+          Confirm Delivery Location &amp; Continue to Checkout →
+        </button>
+      )}
     </div>
   );
 };

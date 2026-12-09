@@ -15,6 +15,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({ showCheckoutButton =
   const {
     items,
     coupon,
+    freeShippingThreshold,
     getSubtotal,
     getDeliveryFee,
     getDiscount,
@@ -31,7 +32,8 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({ showCheckoutButton =
   const subtotal = getSubtotal();
   const deliveryFee = getDeliveryFee();
   const discount = getDiscount();
-  const total = getTotal();
+  const isFreeShipping = subtotal >= (freeShippingThreshold || 499) && subtotal > 0;
+  const displayTotal = isFreeShipping ? getTotal() : Math.max(0, subtotal - discount);
 
   useEffect(() => {
     fetch('/api/coupons/validate')
@@ -92,10 +94,10 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({ showCheckoutButton =
         <div className="flex justify-between text-brandText2">
           <span>Delivery Fee</span>
           <span>
-            {deliveryFee === 0 ? (
+            {isFreeShipping || deliveryFee === 0 ? (
               <span className="text-brandGreen font-bold">FREE</span>
             ) : (
-              formatINR(deliveryFee)
+              <span className="text-brandText3 font-medium">Based on delivery location</span>
             )}
           </span>
         </div>
@@ -111,8 +113,10 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({ showCheckoutButton =
         )}
 
         <div className="pt-3 border-t border-brandBorder flex justify-between items-baseline">
-          <span className="text-sm font-bold text-brandText">Total Amount</span>
-          <span className="text-lg font-bold text-brandAccent">{formatINR(total)}</span>
+          <span className="text-sm font-bold text-brandText">
+            {isFreeShipping ? 'Total Amount' : 'Subtotal Total'}
+          </span>
+          <span className="text-lg font-bold text-brandAccent">{formatINR(displayTotal)}</span>
         </div>
       </div>
 
