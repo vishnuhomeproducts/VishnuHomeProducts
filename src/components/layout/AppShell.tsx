@@ -26,10 +26,7 @@ const WhatsAppFloat = dynamic(
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
-  const isAdmin =
-    pathname.startsWith('/admin') ||
-    pathname.startsWith('/lucky') ||
-    pathname.startsWith('/api-docs');
+  const isAdmin = pathname.startsWith('/admin') || pathname.startsWith('/lucky');
   const { items, getTotal } = useCart();
 
   // Sync live customer cart to Admin Live Radar when items change (debounced)

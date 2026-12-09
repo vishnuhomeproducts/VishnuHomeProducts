@@ -60,29 +60,38 @@ export async function GET(
     }
   }
 
-  // 2. Customer Queries
+  // 2. Customer Queries (Admin only — contains customer phone/email PII)
   if (action === 'queries') {
+    if (!verifyAdminSession(req)) {
+      return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
+    }
     try {
       const queries = await getAllQueries();
-      return NextResponse.json({ queries });
+      return NextResponse.json({ queries }, { headers: { 'Cache-Control': 'no-store' } });
     } catch {
       return NextResponse.json({ error: 'Failed to load queries' }, { status: 500 });
     }
   }
 
-  // 3. Customer Product Reviews
+  // 3. Customer Product Reviews (approved reviews public; all=true requires Admin)
   if (action === 'reviews') {
-    if (!verifyAdminSession(req)) {
-      return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
-    }
     try {
       const { searchParams } = new URL(req.url);
       const slug = searchParams.get('slug') || undefined;
       const all = searchParams.get('all') === 'true';
+      if (all && !verifyAdminSession(req)) {
+        return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
+      }
       const reviews = await getAllReviews(!all, slug);
       return NextResponse.json(
         { reviews },
-        { headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=86400' } }
+        {
+          headers: {
+            'Cache-Control': all
+              ? 'no-store'
+              : 'public, s-maxage=1800, stale-while-revalidate=86400',
+          },
+        }
       );
     } catch {
       return NextResponse.json({ error: 'Failed to load reviews' }, { status: 500 });

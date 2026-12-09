@@ -14,12 +14,17 @@ export function middleware(request: NextRequest) {
     '127.0.0.1';
   const path = request.nextUrl.pathname;
 
-  // Rate limit: checkout and API routes
-  if (path.startsWith('/api/razorpay') || path.startsWith('/api/auth')) {
+  // Rate limit: checkout, admin auth, and customer auth routes
+  const isAuthRoute =
+    path.startsWith('/api/auth') ||
+    path === '/api/admin/auth' ||
+    path.startsWith('/api/store/auth-');
+
+  if (path.startsWith('/api/razorpay') || isAuthRoute) {
     const key = `${ip}:${path}`;
     const now = Date.now();
     const windowMs = 60 * 1000; // 1 minute
-    const limit = 60;
+    const limit = isAuthRoute ? 15 : 60;
 
     const record = rateLimitMap.get(key) ?? { count: 0, start: now };
     if (now - record.start > windowMs) {
@@ -38,5 +43,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/api/razorpay/:path*', '/api/auth/:path*'],
+  matcher: ['/api/razorpay/:path*', '/api/auth/:path*', '/api/admin/auth', '/api/store/:path*'],
 };

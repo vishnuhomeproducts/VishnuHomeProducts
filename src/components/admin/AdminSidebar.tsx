@@ -327,8 +327,19 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           })}
         </div>
 
-        {/* Bottom Actions: Storefront & Lock Panel */}
+        {/* Bottom Actions: API Console, Storefront & Lock Panel */}
         <div className="p-3 m-3 mt-1 bg-[#181b24] border border-white/[0.08] rounded-2xl space-y-2">
+          <Link
+            href="/lucky/api-docs"
+            className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-[#1e222e] hover:bg-[#252b3a] border border-white/[0.06] transition-colors"
+          >
+            <div className="flex items-center gap-2">
+              <ScrollText className="w-3.5 h-3.5 text-emerald-400" />
+              <span>API Explorer (Swagger)</span>
+            </div>
+            <span className="text-[10px] text-emerald-400 font-mono">Locked</span>
+          </Link>
+
           <Link
             href="/"
             target="_blank"

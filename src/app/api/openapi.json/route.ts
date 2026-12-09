@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { verifyAdminSession } from '@/lib/authSession';
 
 const jsonContent = (schema: Record<string, any>, example?: any) => ({
   'application/json': {
@@ -11,6 +12,13 @@ const adminSecurity = [{ BearerAuth: [] }, { AdminCookie: [] }];
 const customerSecurity = [{ BearerAuth: [] }, { CustomerCookie: [] }];
 
 export async function GET(req: Request) {
+  if (!verifyAdminSession(req)) {
+    return NextResponse.json(
+      { error: 'Admin authentication required' },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
   const url = new URL(req.url);
   const origin = `${url.protocol}//${url.host}`;
 

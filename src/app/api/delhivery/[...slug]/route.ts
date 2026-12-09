@@ -7,6 +7,7 @@ import {
 } from '@/lib/delhivery';
 import { getStoreConfig } from '@/lib/storeData';
 import { OrderFulfillmentStatus } from '@/types/admin';
+import { verifyAdminSession } from '@/lib/authSession';
 
 // Map Delhivery status codes to our standard 12-stage shipping lifecycle
 function mapDelhiveryStatus(rawStatus: string): OrderFulfillmentStatus {
@@ -30,8 +31,11 @@ export async function GET(
 ) {
   const action = params.slug?.[0] || '';
 
-  // 1. Label Generation Route: /api/delhivery/label
+  // 1. Label Generation Route: /api/delhivery/label (Admin only — contains recipient PII)
   if (action === 'label') {
+    if (!verifyAdminSession(req)) {
+      return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
+    }
     const { searchParams } = new URL(req.url);
     const waybill = searchParams.get('waybill') || 'DLV8891204891';
     const orderId = searchParams.get('orderId') || '';
