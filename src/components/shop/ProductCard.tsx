@@ -313,22 +313,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 </div>
               </div>
 
-              {/* Quantity & Tiered Volume Selector */}
+              {/* Quantity Selector */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-brandText">Select Quantity (Tiered Savings):</span>
-                  {savingsPerUnit > 0 && (
-                    <span className="text-brandGreen font-bold">
-                      Save {formatINR(savingsPerUnit)}/jar!
-                    </span>
-                  )}
+                  <span className="font-bold text-brandText">Select Quantity:</span>
                 </div>
                 <div className="grid grid-cols-4 gap-2">
                   {[
-                    { q: 1, tag: '1 Jar' },
-                    { q: 2, tag: '2 Jars (5% OFF)' },
-                    { q: 5, tag: '5 Jars (10% OFF)' },
-                    { q: 10, tag: '10 Jars (15% OFF)' },
+                    { q: 1, tag: '1 Pack' },
+                    { q: 2, tag: '2 Packs' },
+                    { q: 3, tag: '3 Packs' },
+                    { q: 5, tag: '5 Packs' },
                   ].map((opt) => (
                     <button
                       key={opt.q}

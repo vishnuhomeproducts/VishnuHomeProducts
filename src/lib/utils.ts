@@ -27,52 +27,15 @@ export const DEFAULT_TIERED_SLABS: TieredPriceSlab[] = [
 
 export function calculateTieredUnitPrice(
   basePrice: number,
-  qty: number,
-  tieredType?: TieredPriceType,
-  slabs?: TieredPriceSlab[]
+  _qty: number,
+  _tieredType?: TieredPriceType,
+  _slabs?: TieredPriceSlab[]
 ): {
   unitPrice: number;
   activeSlab: TieredPriceSlab | null;
   savingsPerUnit: number;
 } {
-  const effectiveType = tieredType || 'percentage_discount';
-  const effectiveSlabs =
-    tieredType === 'none'
-      ? []
-      : slabs && slabs.length > 0
-      ? slabs
-      : DEFAULT_TIERED_SLABS;
-
-  if (effectiveType === 'none' || effectiveSlabs.length === 0 || qty <= 1) {
-    // Still check if a slab starts at min_qty = 1
-    const slabForOne = effectiveSlabs.find((s) => qty >= s.min_qty && qty <= (s.max_qty || 99999));
-    if (!slabForOne || effectiveType === 'none') {
-      return { unitPrice: basePrice, activeSlab: null, savingsPerUnit: 0 };
-    }
-  }
-
-  const matched = effectiveSlabs.find(
-    (s) => qty >= Number(s.min_qty) && qty <= Number(s.max_qty || 99999)
-  );
-
-  if (!matched) {
-    return { unitPrice: basePrice, activeSlab: null, savingsPerUnit: 0 };
-  }
-
-  let unitPrice = basePrice;
-  if (effectiveType === 'percentage_discount') {
-    unitPrice = Math.max(1, Math.round(basePrice * (1 - Number(matched.value) / 100)));
-  } else if (effectiveType === 'fixed_discount') {
-    unitPrice = Math.max(1, Math.round(basePrice - Number(matched.value)));
-  } else if (effectiveType === 'fixed_price') {
-    unitPrice = Math.max(1, Math.round(Number(matched.value)));
-  }
-
-  return {
-    unitPrice,
-    activeSlab: matched,
-    savingsPerUnit: Math.max(0, basePrice - unitPrice),
-  };
+  return { unitPrice: basePrice, activeSlab: null, savingsPerUnit: 0 };
 }
 
 export interface ProductCulinaryProfile {

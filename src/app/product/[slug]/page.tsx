@@ -97,25 +97,7 @@ export default function ProductDetailPage() {
       ? currentProduct.sizes[selectedSizeIndex] || currentProduct.sizes[0]
       : { label: 'Standard', price: 120, mrp: 145 };
 
-  const activeTieredType = currentProduct.tiered_price_type || 'percentage_discount';
-  const activeTieredSlabs =
-    activeTieredType === 'none'
-      ? []
-      : currentProduct.tiered_price_slabs && currentProduct.tiered_price_slabs.length > 0
-      ? currentProduct.tiered_price_slabs
-      : DEFAULT_TIERED_SLABS;
-
-  const {
-    unitPrice: effectiveUnitPrice,
-    activeSlab,
-    savingsPerUnit,
-  } = calculateTieredUnitPrice(
-    selectedSize.price,
-    quantity,
-    activeTieredType,
-    activeTieredSlabs
-  );
-
+  const effectiveUnitPrice = selectedSize.price;
   const discountPercent = calculateDiscountPercent(selectedSize.mrp, effectiveUnitPrice);
   const wishlisted = isInWishlist(currentProduct.id);
   const culinary = getProductCulinaryProfile(currentProduct);
@@ -145,8 +127,6 @@ export default function ProductDetailPage() {
       price: effectiveUnitPrice,
       base_price: selectedSize.price,
       mrp: selectedSize.mrp,
-      tiered_price_type: activeTieredType,
-      tiered_price_slabs: activeTieredSlabs,
       emoji: currentProduct.emoji || '🫙',
       qty: quantity,
     });
@@ -484,15 +464,6 @@ export default function ProductDetailPage() {
                   Inclusive of all taxes • Freshly Sealed
                 </span>
               </div>
-              {activeSlab && savingsPerUnit > 0 && (
-                <div className="text-xs font-bold text-brandGreen flex items-center justify-between pt-1 border-t border-red-200/50">
-                  <span>
-                    🎉 Tiered Volume Slab Active ({activeSlab.min_qty}–{activeSlab.max_qty} units):{' '}
-                    {formatINR(effectiveUnitPrice)}/jar
-                  </span>
-                  <span>Total: {formatINR(effectiveUnitPrice * quantity)}</span>
-                </div>
-              )}
             </div>
 
             {/* Culinary Spice-O-Meter & Pairing Guide Strip */}
@@ -562,85 +533,6 @@ export default function ProductDetailPage() {
                   </div>
                 )}
               </div>
-
-              {/* Interactive Tiered Price Slabs Table */}
-              {activeTieredType !== 'none' && activeTieredSlabs.length > 0 && (
-                <div className="rounded-xl border border-brandBorder overflow-hidden bg-white shadow-xs">
-                  <div className="px-3.5 py-2 bg-gradient-to-r from-[#190d0c] to-[#3a1215] text-white flex items-center justify-between text-[11px]">
-                    <span className="font-bold flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                      <span>Tiered Volume Price Slabs (Click a slab to apply)</span>
-                    </span>
-                    <span className="text-amber-300 font-semibold">Buy More, Save More</span>
-                  </div>
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-[#f4efe8] text-brandText2 font-bold text-[10px] uppercase border-b border-brandBorder">
-                      <tr>
-                        <th className="py-2 px-3">Min – Max Qty</th>
-                        <th className="py-2 px-3">
-                          {activeTieredType === 'percentage_discount'
-                            ? 'Percentage Discount'
-                            : activeTieredType === 'fixed_discount'
-                            ? 'Discount / Jar'
-                            : 'Slab Rate'}
-                        </th>
-                        <th className="py-2 px-3">Price / Jar</th>
-                        <th className="py-2 px-3 text-right">Select</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-brandBorder">
-                      {activeTieredSlabs.map((slab, idx) => {
-                        const isCurrentSlab =
-                          quantity >= slab.min_qty && quantity <= (slab.max_qty || 9999);
-                        const { unitPrice: slabUnitPrice } = calculateTieredUnitPrice(
-                          selectedSize.price,
-                          slab.min_qty,
-                          activeTieredType,
-                          activeTieredSlabs
-                        );
-                        return (
-                          <tr
-                            key={idx}
-                            onClick={() => setQuantity(slab.min_qty)}
-                            className={`cursor-pointer transition-colors ${
-                              isCurrentSlab
-                                ? 'bg-red-50/90 font-bold text-brandRed'
-                                : 'hover:bg-brandBg text-brandText'
-                            }`}
-                          >
-                            <td className="py-2 px-3 font-mono font-semibold">
-                              {slab.min_qty} – {slab.max_qty >= 999 ? '99+' : slab.max_qty} Jars
-                            </td>
-                            <td className="py-2 px-3">
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-brandGreen border border-emerald-200">
-                                {activeTieredType === 'percentage_discount'
-                                  ? `${slab.value}% OFF`
-                                  : activeTieredType === 'fixed_discount'
-                                  ? `₹${slab.value} OFF`
-                                  : `₹${slab.value} Fixed`}
-                              </span>
-                            </td>
-                            <td className="py-2 px-3 font-price font-extrabold text-brandRed">
-                              {formatINR(slabUnitPrice)}/jar
-                            </td>
-                            <td className="py-2 px-3 text-right">
-                              <span
-                                className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${
-                                  isCurrentSlab
-                                    ? 'bg-brandRed text-white'
-                                    : 'bg-brandBg text-brandText2 border border-brandBorder'
-                                }`}
-                              >
-                                {isCurrentSlab ? '✓ Active' : `Buy ${slab.min_qty}`}
-                              </span>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <button
