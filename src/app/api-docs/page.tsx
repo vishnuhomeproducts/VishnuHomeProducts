@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import Script from 'next/script';
 import {
   ShieldCheck,
   KeyRound,
@@ -23,6 +22,7 @@ declare global {
 export default function ApiDocsPage() {
   const swaggerUiRef = useRef<any>(null);
   const [swaggerReady, setSwaggerReady] = useState(false);
+  const [swaggerError, setSwaggerError] = useState<string | null>(null);
 
   // Admin auth state
   const [adminAuth, setAdminAuth] = useState(false);
@@ -83,8 +83,23 @@ export default function ApiDocsPage() {
       .then((d) => setCustomerUser(d?.user || null))
       .catch(() => {});
 
-    if (typeof window !== 'undefined' && window.SwaggerUIBundle) {
-      initSwagger();
+    if (typeof window !== 'undefined') {
+      if (window.SwaggerUIBundle) {
+        initSwagger();
+      } else {
+        const existing = document.getElementById('swagger-ui-bundle-script') as HTMLScriptElement | null;
+        if (existing) {
+          existing.addEventListener('load', initSwagger);
+        } else {
+          const script = document.createElement('script');
+          script.id = 'swagger-ui-bundle-script';
+          script.src = '/swagger/swagger-ui-bundle.js';
+          script.async = true;
+          script.onload = () => initSwagger();
+          script.onerror = () => setSwaggerError('Failed to load Swagger UI bundle.');
+          document.body.appendChild(script);
+        }
+      }
     }
   }, []);
 
@@ -178,15 +193,7 @@ export default function ApiDocsPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.18.2/swagger-ui.css"
-      />
-      <Script
-        src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.18.2/swagger-ui-bundle.js"
-        strategy="afterInteractive"
-        onLoad={initSwagger}
-      />
+      <link rel="stylesheet" href="/swagger/swagger-ui.css" />
 
       {/* Top Backend Console Header */}
       <header className="bg-[#111319] text-white border-b border-white/10">
@@ -434,7 +441,11 @@ export default function ApiDocsPage() {
         <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden min-h-[500px]">
           {!swaggerReady && (
             <div className="p-8 text-center text-xs text-slate-500">
-              Loading interactive Swagger UI from <code>/api/openapi.json</code>...
+              {swaggerError ? (
+                <span className="text-[#dc2626] font-semibold">{swaggerError}</span>
+              ) : (
+                <>Loading interactive Swagger UI from <code>/api/openapi.json</code>...</>
+              )}
             </div>
           )}
           <div id="swagger-ui" />
