@@ -6,7 +6,7 @@ name: Keep-Alive Ping (Prevent Free Container Sleep)
 
 on:
   schedule:
-    - cron: '*/14 * * * *'
+    - cron: '*/10 * * * *'
   workflow_dispatch:
 
 jobs:
@@ -14,10 +14,16 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ vars.KEEP_ALIVE_URL != '' }}
     steps:
-      - name: Ping Store Health Endpoint
+      - name: Ping Store Health Endpoint (with cold-start retry)
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${{ vars.KEEP_ALIVE_URL }}/api/store/health")
-          echo "Keep-alive ping HTTP status: $STATUS"
-          if [ "$STATUS" -ge 500 ]; then
-            exit 1
-          fi
+          URL="${{ vars.KEEP_ALIVE_URL }}/api/store/health"
+          for ATTEMPT in 1 2 3 4; do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$URL" || echo "000")
+            echo "Attempt $ATTEMPT HTTP status: $STATUS"
+            if [ "$STATUS" -ge 200 ] && [ "$STATUS" -lt 400 ]; then
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "Health check still failing after retries (last status: $STATUS)"
+          exit 1
