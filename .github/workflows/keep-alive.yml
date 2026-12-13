@@ -1,12 +1,12 @@
 name: Keep-Alive Ping (Prevent Free Container Sleep)
 
-# Runs every 14 minutes to keep free Render / Hugging Face Spaces warm.
+# Pings every 10 minutes during active Indian hours (7:00 AM - 12:00 AM IST)
+# to prevent 15-minute Render Free sleep while saving ~220+ hours/month overnight.
 # Skips silently if KEEP_ALIVE_URL repository variable is not set.
-# 100% Free — No credit card required.
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/10 1-18 * * *'
   workflow_dispatch:
 
 jobs:
@@ -14,12 +14,18 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ vars.KEEP_ALIVE_URL != '' }}
     steps:
-      - name: Ping Store Health Endpoint (with cold-start retry)
+      - name: Ping Store Health Endpoint (7 AM - 12 AM IST)
         run: |
+          IST_HOUR=$((10#$(TZ=Asia/Kolkata date +%H)))
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ "$IST_HOUR" -lt 7 ]; then
+            echo "Outside active IST hours (current IST hour: $IST_HOUR). Skipping to save Render free hours."
+            exit 0
+          fi
+
           URL="${{ vars.KEEP_ALIVE_URL }}/api/store/health"
           for ATTEMPT in 1 2 3 4; do
             STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$URL" || echo "000")
-            echo "Attempt $ATTEMPT HTTP status: $STATUS"
+            echo "Attempt $ATTEMPT (IST hour $IST_HOUR) HTTP status: $STATUS"
             if [ "$STATUS" -ge 200 ] && [ "$STATUS" -lt 400 ]; then
               exit 0
             fi
